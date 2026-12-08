@@ -25,10 +25,9 @@ function onOrient(e) {
 export async function enableTilt() {
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-      const r = await DeviceOrientationEvent.requestPermission();
-      if (r !== 'granted') return false;
+      await DeviceOrientationEvent.requestPermission();
     }
-  } catch (e) { return false; }
+  } catch (e) { /* refused or unsupported: no events will arrive and touch steering is used */ }
   addEventListener('deviceorientation', onOrient);
   await new Promise((res) => setTimeout(res, 500));
   touch.tilt = gotTilt;

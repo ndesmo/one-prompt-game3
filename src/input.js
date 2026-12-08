@@ -52,7 +52,7 @@ export function readInput(out) {
   }
 
   if (touch.active) {
-    throttle = touch.air ? 0 : 1; // the skiff drives itself on a phone
+    throttle = 1; // the skiff drives itself on a phone
     steer = clamp(steer + (touch.tilt ? touch.tiltSteer : touch.steer), -1, 1);
     air = Math.max(air, touch.air);
     boost = Math.max(boost, touch.boost);

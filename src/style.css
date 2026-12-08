@@ -12,7 +12,7 @@ html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; 
 #screen h1::after { content: ""; display: block; height: .7vh; margin: 1.2vh auto 1.6vh; width: 62%; background: linear-gradient(90deg, transparent, #ffb52e 20%, #ffb52e 80%, transparent); transform: skewX(-18deg); }
 #loading .sub { margin-top: 2vh; letter-spacing: .4em; font-size: 2.2vh; opacity: .6; }
 
-#hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.75); }
+#hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.75); }
 #hud-pos { position: absolute; left: max(3vw, env(safe-area-inset-left)); top: 3vh; font-style: italic; font-weight: 700; }
 #pos-n { font-size: 11vh; line-height: 1; }
 #pos-suffix { font-size: 4vh; margin-left: .3vh; }
@@ -46,7 +46,7 @@ html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; 
 #card-line { font-size: 2.6vh; letter-spacing: .14em; opacity: .85; }
 @keyframes cardin { from { opacity: 0; transform: translateY(3vh); } to { opacity: 1; transform: none; } }
 
-#screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+#screen { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   background: radial-gradient(ellipse at center, rgba(6,8,12,.12) 0%, rgba(6,8,12,.62) 100%); text-shadow: 0 2px 12px rgba(0,0,0,.8); padding: 2vh 4vw; box-sizing: border-box; }
 #screen.plain { background: linear-gradient(180deg, rgba(6,8,12,.72) 0%, rgba(6,8,12,.5) 38%, rgba(6,8,12,0) 62%, rgba(6,8,12,.35) 100%); justify-content: flex-start; padding-top: 7vh; }
 #screen h2 { font-size: 5.4vh; margin: 0 0 1.5vh; letter-spacing: .2em; font-style: italic; }
@@ -80,5 +80,19 @@ html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; 
 #touch.tilt #t-right { height: 100vh; }
 #touch.tilt #t-right-top { display: none; }
 #t-knob { position: absolute; width: 14vh; height: 14vh; margin: -7vh 0 0 -7vh; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.08); display: none; }
-#rotate { position: fixed; left: 0; right: 0; top: 40vh; text-align: center; font-size: 3vh; letter-spacing: .2em; pointer-events: none; text-shadow: 0 2px 10px #000; }
+#rotate { z-index: 6; position: fixed; left: 0; right: 0; top: 40vh; text-align: center; font-size: 3vh; letter-spacing: .2em; pointer-events: none; text-shadow: 0 2px 10px #000; }
 @media (orientation: landscape) { #rotate { display: none !important; } }
+
+/* Phones in landscape: everything is sized in vh, so scale the interface up to stay legible. */
+@media (max-height: 520px) {
+  #hud, #screen, #card { zoom: 1.4; }
+  #hud-boost { left: 50%; transform: translateX(-50%); bottom: 3vh; width: 26vw; }
+  #map { top: 15vh; width: 15vh; height: 15vh; }
+  .tz { padding-bottom: 34vh; font-size: max(2.6vh, 12px); }
+  #t-right-top { padding-bottom: 0; }
+  #screen .panel { min-width: 60vw; padding: 1.2vh 3vh 1vh; }
+  #screen td { padding: .35vh 1vh; }
+  #screen table { font-size: 2.5vh; }
+  #screen h2 { font-size: 4.4vh; margin-bottom: .8vh; }
+  #screen .go, #screen .btn { margin-top: 1.6vh; }
+}
