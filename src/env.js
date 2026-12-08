@@ -43,7 +43,9 @@ export const PRESETS = {
 export const HEAT_PRESETS = ['dusk', 'squall', 'tempest'];
 
 const NOISE = /* glsl */ `
-float hash21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+// Integer hash: exact, so a lattice corner gets the same value from every cell that shares it.
+// (A float hash differed by call site on this GPU and drew the cell edges into the clouds.)
+float hash21(vec2 p){ ivec2 q = ivec2(floor(p + 0.5)); uint h = uint(q.x) * 1597334673u ^ uint(q.y) * 3812015801u; h ^= h >> 15u; h *= 2246822519u; h ^= h >> 13u; h *= 3266489917u; h ^= h >> 16u; return float(h >> 8u) / 16777216.0; }
 vec2 grad2(vec2 p){ float h = hash21(p) * 6.2831853; return vec2(cos(h), sin(h)); }
 // Gradient noise: no grid-aligned blocks, unlike value noise.
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*f*(f*(f*6.0-15.0)+10.0);
@@ -58,6 +60,12 @@ export { NOISE };
 const SKY_VS = /* glsl */ `
 varying vec3 vDir;
 void main(){ vDir = position; vec4 p = projectionMatrix * viewMatrix * vec4(cameraPosition + position, 1.0); gl_Position = p.xyww; }
+`;
+// The view of the sky in the game is one screen-filling quad whose rays are computed per corner;
+// rays interpolated across a dome's triangles showed the triangle edges in the clouds.
+const SKY_VS_SCREEN = /* glsl */ `
+varying vec3 vDir;
+void main(){ vec4 v = inverse(projectionMatrix) * vec4(position.xy, 1.0, 1.0); vDir = transpose(mat3(viewMatrix)) * (v.xyz / v.w); gl_Position = vec4(position.xy, 1.0, 1.0); }
 `;
 const SKY_FS = /* glsl */ `
 uniform vec3 uSunDir, uSunCol, uZenith, uHorizon, uCloudDark, uCloudLit, uFogCol, uFlashDir;
@@ -74,16 +82,16 @@ void main(){
   vec2 uv = d.xz / (d.y + 0.14);
   vec2 w = vec2(uTime * uWind, uTime * uWind * 0.35);
   float n = fbm(uv * 1.5 + w);
-  float n2 = fbm(uv * 3.7 + w * 1.7 + n * 0.8);
+  float n2 = fbm(uv * 3.7 + w * 1.7 + n * 0.55);
   float shape = n * 0.62 + n2 * 0.38;
   float dens = smoothstep(1.0 - uCover - 0.05, 1.0 - uCover + 0.32, shape + 0.28);
   vec2 sdir = normalize(uSunDir.xz + 1e-4) * 0.22;
-  float nl = fbm((uv + sdir) * 1.5 + w) * 0.62 + fbm((uv + sdir) * 3.7 + w * 1.7 + n * 0.8) * 0.38;
-  float lit = clamp((shape - nl) * 4.0 + 0.42, 0.0, 1.0);
+  float nl = fbm((uv + sdir) * 1.5 + w) * 0.62 + fbm((uv + sdir) * 3.7 + w * 1.7 + n * 0.55) * 0.38;
+  float lit = smoothstep(0.0, 1.0, (shape - nl) * 3.4 + 0.44);
   vec3 ccol = mix(uCloudDark, uCloudLit, lit * lit);
   ccol = mix(ccol, uCloudDark * 0.7, smoothstep(0.55, 1.0, dens) * 0.6);
   ccol += uSunCol * uSunGlow * pow(sd, 8.0) * (1.0 - dens) * 0.9;
-  float fl = uFlash * (0.3 + 2.2 * pow(max(dot(normalize(d.xz), normalize(uFlashDir.xz)), 0.0), 6.0));
+  float fl = uFlash * (0.3 + 2.2 * pow(max(dot(d.xz / max(length(d.xz), 1e-4), normalize(uFlashDir.xz + 1e-5)), 0.0), 6.0));
   ccol += vec3(0.75, 0.82, 1.0) * fl * (0.35 + shape);
   float hz = smoothstep(0.0, 0.2, d.y);
   col = mix(col, ccol, dens * hz);
@@ -105,7 +113,9 @@ export function createEnv(scene, renderer) {
     uDawn: { value: 0 }, uLamp: { value: C(1, 0.6, 0.25) }, uSunVis: { value: 1 }, uSunFar: { value: 1 },
   };
   const skyMat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), skyMat);
+  const skyScreenMat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: SKY_VS_SCREEN, fragmentShader: SKY_FS, side: THREE.DoubleSide, depthWrite: false, depthTest: true, fog: false });
+  const skyDome = new THREE.SphereGeometry(100, 32, 16);
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), skyScreenMat);
   sky.frustumCulled = false;
   sky.renderOrder = -1000;
   scene.add(sky);
@@ -123,7 +133,7 @@ export function createEnv(scene, renderer) {
 
   // A copy of the sky in its own scene, used to bake the reflection environment.
   const envScene = new THREE.Scene();
-  envScene.add(new THREE.Mesh(sky.geometry, skyMat));
+  envScene.add(new THREE.Mesh(skyDome, skyMat));
   const pmrem = new THREE.PMREMGenerator(renderer);
   let envRT = null;
 

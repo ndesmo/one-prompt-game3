@@ -332,8 +332,8 @@ function buildTurbines(scene, track, field, env, world) {
   rotorGeo.computeVertexNormals();
   const towerGeo = new THREE.CylinderGeometry(1.5, 3.3, 1, 20, 1, true); towerGeo.translate(0, 0.5, 0);
   const nac = new THREE.CapsuleGeometry(2.3, 7.5, 6, 14); nac.rotateX(Math.PI / 2); nac.translate(0, 0, -3.4);
-  const white = sunMasked(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.05, vertexColors: true }), env.u.uSunFar);
-  const towerMat = sunMasked(new THREE.MeshStandardMaterial({ color: 0xd8d5cd, roughness: 0.6, metalness: 0.05 }), env.u.uSunFar);
+  const white = sunMasked(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.05, vertexColors: true, fog: false }), env.u.uSunFar);
+  const towerMat = sunMasked(new THREE.MeshStandardMaterial({ color: 0xd8d5cd, roughness: 0.6, metalness: 0.05, fog: false }), env.u.uSunFar);
 
   const rand = mulberry32(99);
   const spots = [];
