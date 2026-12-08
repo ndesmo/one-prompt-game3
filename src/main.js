@@ -445,6 +445,7 @@ function updateCamera(dt) {
 }
 const lerpN = (a, b, t) => a + (b - a) * t;
 
+let slowN = 0;
 let fpsAcc = 0, fpsN = 0, fps = 0, sunVis = 1, mapT = 0;
 const noz = new THREE.Vector3();
 function render(dt) {
@@ -495,7 +496,17 @@ function render(dt) {
   }
   composer.render();
   fpsAcc += dt; fpsN++;
-  if (fpsAcc > 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
+  if (fpsAcc > 0.5) {
+    fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0;
+    // A machine that cannot hold the frame rate gets a lower render scale, a step at a time.
+    if (!TEST && !Q.has('pr') && !game.paused && document.visibilityState === 'visible') {
+      slowN = fps < 47 ? slowN + 1 : 0;
+      if (slowN >= 5 && renderer.getPixelRatio() > 0.75) {
+        const pr = Math.max(0.7, renderer.getPixelRatio() - 0.2);
+        renderer.setPixelRatio(pr); composer.setPixelRatio(pr); resize(); slowN = 0;
+      }
+    }
+  }
 }
 
 // --- main loop ---------------------------------------------------------------
