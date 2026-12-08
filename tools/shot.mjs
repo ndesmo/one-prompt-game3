@@ -7,7 +7,7 @@ const [name = 'shot', query = '', steps = '120', w = '1280', h = '720'] = proces
 const t0 = Date.now();
 await withPage(async (page, base) => {
   await page.goto(`${base}?test=1&${query}`);
-  await page.waitForFunction(() => window.__sv && (!window.__sv.ready || window.__sv.ready()), null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__sv && (!window.__sv.ready || window.__sv.ready()), null, { timeout: 20000 });
   await page.evaluate((n) => window.__sv.step(n), Number(steps));
   await page.waitForTimeout(400);
   const st = await page.evaluate(() => ({ ...window.__sv.state(), fps: window.__sv.fps() }));

@@ -154,18 +154,27 @@ export function buildTerrain(track) {
   };
 
   const duskDir = PRESETS.dusk.sunDir, dawnDir = PRESETS.dawn.sunDir;
-  const finish = (pos, idx) => {
+  const finish = (pos, idx, lampOn) => {
     const n = pos.length / 3;
-    const sunA = new Float32Array(n * 3);
+    const sunA = new Float32Array(n * 3), lamp = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
       sunA[i * 3] = field.sunVis(x, y + 0.6, z, duskDir);
       sunA[i * 3 + 1] = field.sunVis(x, y + 0.6, z, dawnDir);
       sunA[i * 3 + 2] = field.skyVis(x, y + 0.5, z);
+      if (lampOn) {
+        const j = nearestSample(x, z);
+        if (j >= 0) {
+          const p = track.P[j];
+          const dd = Math.max(0, Math.hypot(x - p.x, z - p.z) - HALF_WIDTH), dy = Math.max(0, y - p.y - 2);
+          lamp[i] = Math.exp(-dd / 13) * Math.exp(-dy / 9);
+        }
+      }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
     g.setAttribute('aSun', new THREE.BufferAttribute(sunA, 3));
+    g.setAttribute('aLamp', new THREE.BufferAttribute(lamp, 1));
     g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
     g.computeVertexNormals();
     return g;
@@ -192,7 +201,7 @@ export function buildTerrain(track) {
       if (a < 0 || b < 0 || c < 0 || d < 0) continue;
       idx.push(a, c, b, b, c, d);
     }
-    field.fineGeo = finish(pos, idx);
+    field.fineGeo = finish(pos, idx, true);
   }
   // --- coarse mesh beyond ---
   {
@@ -210,7 +219,7 @@ export function buildTerrain(track) {
       const a = cz * cnx + cx, b = a + 1, c = a + cnx, d = c + 1;
       idx.push(a, c, b, b, c, d);
     }
-    field.coarseGeo = finish(pos, idx);
+    field.coarseGeo = finish(pos, idx, false);
   }
   return field;
 }

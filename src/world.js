@@ -90,12 +90,14 @@ export function buildWorld(scene, track, course, env) {
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform float uTime, uPower, uSeed; varying vec2 vUv; ${NOISE}
 void main(){ float r = length(vUv); float a = atan(vUv.y, vUv.x);
-  float ring = smoothstep(0.09, 0.0, abs(r - 0.82)) ;
-  float halo = smoothstep(0.3, 0.0, abs(r - 0.82)) * 0.25;
-  float n = fbm(vec2(a * 2.2 + uSeed, r * 5.0 - uTime * 2.6 + uSeed));
-  float arcs = pow(smoothstep(0.42, 0.75, n), 2.0) * smoothstep(0.84, 0.3, r) * 0.9;
-  float flick = 0.8 + 0.2 * sin(uTime * 31.0 + uSeed * 9.0);
-  vec3 col = vec3(1.0, 0.72, 0.25) * (ring * 2.6 + halo) + vec3(1.0, 0.9, 0.6) * arcs * 1.4;
+  float ring = 1.0 - smoothstep(0.0, 0.035, abs(r - 0.8));
+  float halo = (1.0 - smoothstep(0.0, 0.22, abs(r - 0.8))) * 0.16;
+  float seg = smoothstep(0.2, 0.6, sin(a * 6.0 + uTime * 2.2 + uSeed));
+  float inner = (1.0 - smoothstep(0.0, 0.02, abs(r - 0.68))) * seg;
+  float n = fbm(vec2(a * 5.0 + uSeed, uTime * 5.0));
+  float spark = pow(smoothstep(0.55, 0.8, n), 2.0) * (1.0 - smoothstep(0.0, 0.12, abs(r - 0.8)));
+  float flick = 0.85 + 0.15 * sin(uTime * 31.0 + uSeed * 9.0);
+  vec3 col = vec3(1.0, 0.7, 0.22) * (ring * 2.4 + halo + inner * 1.2) + vec3(1.0, 0.95, 0.8) * spark * 2.0;
   gl_FragColor = vec4(col * flick * uPower, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -138,8 +140,8 @@ void main(){ float r = length(vUv); float a = atan(vUv.y, vUv.x);
     world.updateTurbines(t, p.spin);
     const lampI = 0.55 + p.night * 1.6;
     world.stripMat.color.setRGB(1.0 * lampI, 0.62 * lampI, 0.24 * lampI);
-    world.lampMat.color.setRGB(1.6 * lampI, 1.0 * lampI, 0.45 * lampI);
-    world.lampMat.opacity = 0.35 + p.night * 0.6;
+    world.lampMat.color.setRGB(2.2 * lampI, 1.4 * lampI, 0.6 * lampI);
+    world.lampMat.opacity = 0.5 + p.night * 0.5;
     world.beaconMat.opacity = (Math.sin(t * 2.4) > 0.55 ? 1 : 0.04) * (0.5 + p.night * 0.5);
     world.chevMat.color.setScalar(0.7 + p.night * 1.5);
     world.gantryMat.color.setRGB(1.3 + p.night, 0.85 + p.night * 0.6, 0.4 + p.night * 0.3);
@@ -261,7 +263,7 @@ function buildLamps(scene, track, env, world) {
   scene.add(inst);
   const pg = new THREE.BufferGeometry();
   pg.setAttribute('position', new THREE.BufferAttribute(pts, 3));
-  world.lampMat = new THREE.PointsMaterial({ map: glowTex(), size: 3.2, sizeAttenuation: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffffff });
+  world.lampMat = new THREE.PointsMaterial({ map: glowTex(), size: 1.7, sizeAttenuation: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffffff });
   const lampPts = new THREE.Points(pg, world.lampMat);
   lampPts.frustumCulled = false;
   scene.add(lampPts);
@@ -410,6 +412,7 @@ function buildArch(track, rockMat) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aSun', new THREE.Float32BufferAttribute(sun, 3));
+  g.setAttribute('aLamp', new THREE.Float32BufferAttribute(sun.filter((_, i) => i % 3 === 0).map((v) => (v ? 0 : 0.45)), 1));
   g.setIndex(idx);
   g.computeVertexNormals();
   const m = new THREE.Mesh(g, rockMat);

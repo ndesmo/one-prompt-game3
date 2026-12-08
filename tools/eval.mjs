@@ -4,7 +4,7 @@ import { withPage } from './lib.mjs';
 const [name = 'eval', query = '', steps = '120', js = ''] = process.argv.slice(2);
 await withPage(async (page, base) => {
   await page.goto(`${base}?test=1&${query}`);
-  await page.waitForFunction(() => window.__sv && window.__sv.ready(), null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__sv && window.__sv.ready(), null, { timeout: 20000 });
   await page.evaluate((n) => window.__sv.step(n), Number(steps));
   const out = await page.evaluate(js);
   await page.waitForTimeout(400);

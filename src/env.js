@@ -164,10 +164,11 @@ export function createEnv(scene, renderer) {
       nextStrike -= dt * p.lightning;
       if (nextStrike <= 0 && strikeT < 0) {
         strikeT = 0; strikeSeed = rand() * 100;
-        const a = rand() * Math.PI * 2;
-        u.uFlashDir.value.set(Math.cos(a), 0.3, Math.sin(a)).normalize();
-        const dist = 300 + rand() * 1200;
-        if (env.onThunder) env.onThunder(dist, u.uFlashDir.value);
+        const tgt = env.pickTarget ? env.pickTarget(rand) : null;
+        let dist = 300 + rand() * 1200;
+        if (tgt) { u.uFlashDir.value.subVectors(tgt, camera.position); dist = u.uFlashDir.value.length(); u.uFlashDir.value.normalize(); }
+        else { const a = rand() * Math.PI * 2; u.uFlashDir.value.set(Math.cos(a), 0.3, Math.sin(a)).normalize(); }
+        if (env.onStrike) env.onStrike(tgt, dist);
         nextStrike = 3.5 + rand() * 7;
       }
     }

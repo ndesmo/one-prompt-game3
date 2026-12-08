@@ -267,7 +267,7 @@ def build():
         loft("Nacelle_" + tag, coll, [paint, metal, stripe], nac, n=24, step=0.1,
              grooves=(-2.2, -1.25, 0.2, 0.62), cx=X, face_mat=nac_mat)
         # Intake: dark throat with a spinner; nozzle: glowing core.
-        disc("Intake_" + tag, coll, dark, (X, 0.84, 0.1), 0.235, normal_y=1)
+        disc("Intake_" + tag, coll, dark, (X, 0.856, 0.1), 0.215, normal_y=1)
         spin = [(0.6, 0.1, 0.11, 0.11, 0.11, 2.0), (0.8, 0.1, 0.08, 0.08, 0.08, 2.0), (0.98, 0.1, 0.01, 0.01, 0.01, 2.0)]
         loft("Spinner_" + tag, coll, [metal], spin, n=12, step=0.06, cx=X)
         lip = [(-2.64, 0.1, 0.235, 0.235, 0.235, 2.0), (-2.5, 0.1, 0.275, 0.275, 0.275, 2.0)]
@@ -328,7 +328,8 @@ def build():
 
     # Hover emitter under the fuselage and number on the nose.
     quad("Under_F", coll, under, [(-0.16, -1.6, -0.232), (0.16, -1.6, -0.232), (0.16, 1.4, -0.232), (-0.16, 1.4, -0.232)][::-1])
-    quad("Decal_Top", coll, decal, [(-0.36, -2.15, 0.245), (0.36, -2.15, 0.245), (0.36, -1.7, 0.31), (-0.36, -1.7, 0.31)])
+    quad("Decal_WingL", coll, decal, [(-1.24, -1.28, 0.146), (-0.6, -1.28, 0.12), (-0.6, -0.56, 0.12), (-1.24, -0.56, 0.146)])
+    quad("Decal_WingR", coll, decal, [(0.6, -1.28, 0.12), (1.24, -1.28, 0.146), (1.24, -0.56, 0.146), (0.6, -0.56, 0.12)])
 
     # Dorsal spine and antenna.
     spine = [(0, -0.95, 0.3), (0, -2.3, 0.2), (0, -2.4, 0.5), (0, -1.5, 0.62)]

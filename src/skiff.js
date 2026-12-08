@@ -11,7 +11,7 @@ export async function loadSkiffModel() {
   return proto;
 }
 
-const TRAIL_N = 26;
+const TRAIL_N = 14;
 let hullTex, blobTex, glowT;
 
 function numberTex(num, color) {
@@ -27,7 +27,7 @@ function numberTex(num, color) {
 }
 
 export function makeSkiff(pilot, env) {
-  hullTex = hullTex || loadTex('./tex/hull.jpg', { srgb: true });
+  if (!hullTex) { hullTex = loadTex('./tex/hull.jpg', { srgb: true }); hullTex.repeat.set(2.5, 2.5); }
   blobTex = blobTex || glowTex('rgba(0,0,0,1)', 'rgba(0,0,0,0)');
   glowT = glowT || glowTex();
   const g = new THREE.Group();
@@ -37,7 +37,7 @@ export function makeSkiff(pilot, env) {
     if (mats[name]) return mats[name];
     let m;
     const std = (o) => sunMasked(new THREE.MeshStandardMaterial(o), env.u.uSunVis);
-    if (name === 'Paint') m = std({ color: pilot.color, map: hullTex, roughness: 0.32, metalness: 0.35 });
+    if (name === 'Paint') m = std({ color: new THREE.Color(pilot.color).multiplyScalar(1.25), map: hullTex, roughness: 0.3, metalness: 0.3 });
     else if (name === 'Stripe') m = std({ color: 0xe9e4d6, map: hullTex, roughness: 0.4, metalness: 0.15 });
     else if (name === 'Dark') m = std({ color: 0x17181c, roughness: 0.5, metalness: 0.7 });
     else if (name === 'Metal') m = std({ color: 0x9a9ca4, roughness: 0.25, metalness: 1.0 });
@@ -60,8 +60,13 @@ export function makeSkiff(pilot, env) {
   g.userData.glowMat = mats.Glow;
 
   // Engine flames: two additive cones behind the nozzles.
-  const flameGeo = new THREE.ConeGeometry(0.2, 1, 12, 1, true); flameGeo.rotateX(Math.PI / 2); flameGeo.translate(0, 0, 0.5);
-  const flameMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.8, 2.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.6, side: THREE.DoubleSide });
+  const flameGeo = new THREE.ConeGeometry(0.19, 1, 12, 4, true); flameGeo.rotateX(Math.PI / 2); flameGeo.translate(0, 0, 0.5);
+  {
+    const p = flameGeo.attributes.position, c = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const f = Math.pow(1 - p.getZ(i), 1.8); c[i * 3] = f; c[i * 3 + 1] = f; c[i * 3 + 2] = f; }
+    flameGeo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  }
+  const flameMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.8, 2.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9, side: THREE.DoubleSide, vertexColors: true });
   const flames = [];
   for (const sx of [-1.52, 1.52]) {
     const f = new THREE.Mesh(flameGeo, flameMat); f.position.set(sx, 0.1, 2.64); body.add(f); flames.push(f);
@@ -73,7 +78,7 @@ export function makeSkiff(pilot, env) {
   // Contact shadow and under-glow: flat quads that stay on the track surface.
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 9), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0.62, polygonOffset: true, polygonOffsetFactor: -4 }));
   shadow.rotation.x = -Math.PI / 2; shadow.renderOrder = 2;
-  const under = new THREE.Mesh(new THREE.PlaneGeometry(7, 9), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(0.15, 0.55, 0.8), opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -5 }));
+  const under = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 6.4), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(0.12, 0.45, 0.7), opacity: 0.32, polygonOffset: true, polygonOffsetFactor: -5 }));
   under.rotation.x = -Math.PI / 2; under.renderOrder = 3;
   g.userData.shadow = shadow; g.userData.under = under;
   g.add(shadow, under);
@@ -109,7 +114,10 @@ export class Trails {
   update(t, nozzle, power, boost, shift) {
     const h = this.hist, o = t * TRAIL_N * 3;
     if (!this.init[t]) { for (let i = 0; i < TRAIL_N; i++) { h[o + i * 3] = nozzle.x; h[o + i * 3 + 1] = nozzle.y; h[o + i * 3 + 2] = nozzle.z; } this.init[t] = 1; }
-    if (shift) h.copyWithin(o + 3, o, o + (TRAIL_N - 1) * 3);
+    // A new point is laid down every 0.8 m travelled, so trail length does not depend on frame rate.
+    const moved = Math.hypot(nozzle.x - h[o + 3], nozzle.y - h[o + 4], nozzle.z - h[o + 5]);
+    if (moved > 12) { for (let i = 0; i < TRAIL_N; i++) { h[o + i * 3] = nozzle.x; h[o + i * 3 + 1] = nozzle.y; h[o + i * 3 + 2] = nozzle.z; } }
+    else if (moved > 0.8) h.copyWithin(o + 3, o, o + (TRAIL_N - 1) * 3);
     h[o] = nozzle.x; h[o + 1] = nozzle.y; h[o + 2] = nozzle.z;
     this.power = this.power || []; this.power[t] = power; this.boost = this.boost || []; this.boost[t] = boost;
   }
@@ -122,11 +130,11 @@ export class Trails {
         this.tmp.set(h[b] - h[p], h[b + 1] - h[p + 1], h[b + 2] - h[p + 2]);
         this.tmp2.set(h[a] - cp.x, h[a + 1] - cp.y, h[a + 2] - cp.z);
         this.side.crossVectors(this.tmp, this.tmp2).normalize();
-        const f = i / (TRAIL_N - 1), w = 0.2 * (1 - f * 0.6) * (0.6 + power * 0.5);
+        const f = i / (TRAIL_N - 1), w = 0.085 * (1 - f * 0.5) * (0.6 + power * 0.5);
         const v = (t * TRAIL_N + i) * 2;
         pos[v * 3] = h[a] + this.side.x * w; pos[v * 3 + 1] = h[a + 1] + this.side.y * w; pos[v * 3 + 2] = h[a + 2] + this.side.z * w;
         pos[v * 3 + 3] = h[a] - this.side.x * w; pos[v * 3 + 4] = h[a + 1] - this.side.y * w; pos[v * 3 + 5] = h[a + 2] - this.side.z * w;
-        const fade = Math.pow(1 - f, 1.6) * power;
+        const fade = Math.pow(1 - f, 1.6) * power * 0.55;
         const r = boost ? 2.6 : 0.5, gg = boost ? 1.5 : 1.5, bb = boost ? 0.7 : 2.4;
         for (const q of [v, v + 1]) { col[q * 4] = r * fade; col[q * 4 + 1] = gg * fade; col[q * 4 + 2] = bb * fade; col[q * 4 + 3] = 1; }
       }

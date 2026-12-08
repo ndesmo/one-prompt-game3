@@ -8,6 +8,7 @@ import { Race, DT, LAPS, HEATS, POINTS, PILOTS, TUNE, makeCourse } from './sim.j
 import { buildWorld } from './world.js';
 import { createEnv, HEAT_PRESETS } from './env.js';
 import { loadSkiffModel, makeSkiff, Trails } from './skiff.js';
+import { Streaks, Sparks, Bolts } from './fx.js';
 import { initInput, readInput, consume, clearPressed, press } from './input.js';
 import { clamp } from './rng.js';
 
@@ -48,6 +49,18 @@ const track = buildTrack();
 const env = createEnv(scene, renderer);
 env.set('dusk');
 const world = buildWorld(scene, track, makeCourse(track), env);
+const streaks = new Streaks(scene);
+const sparks = new Sparks(scene);
+const bolts = new Bolts(scene);
+env.pickTarget = (rand) => {
+  // Lightning goes for a turbine somewhere ahead of the camera.
+  const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+  const c = world.turbines.filter((t) => { const d = t.hub.clone().sub(camera.position); const l = d.length(); return l > 150 && l < 1300 && d.dot(fwd) / l > 0.2; });
+  const list = c.length ? c : world.turbines;
+  const t = list[Math.floor(rand() * list.length)];
+  return t.hub.clone().setY(t.hub.y + 40);
+};
+env.onStrike = (tgt, dist) => { if (tgt) bolts.strike(tgt); game.thunder = { dist, t: dist / 340 }; };
 let skiffs = [];
 let trails = null;
 let ready = false;
@@ -161,6 +174,12 @@ function tick() {
 
 function handleEvent(ev) {
   if (ev.type === 'gate') world.gateHit(ev.n);
+  if (ev.type === 'wall') {
+    const c = ev.craft;
+    track.frame(c.s, fr);
+    v1.copy(fr.pos).addScaledVector(fr.R, c.d + ev.side * 1.6).addScaledVector(fr.U, 0.9);
+    sparks.burst(v1, fr.T, 10 + Math.floor(ev.hard * 26), c.u * 0.5);
+  }
   if (game.mode !== 'race') return;
   if (ev.type === 'count') { E.count.textContent = ev.n; }
   else if (ev.type === 'go') { E.count.textContent = 'GO'; game.goT = 0.9; }
@@ -196,7 +215,7 @@ function placeSkiff(mesh, c, t) {
   ud.pw = (ud.pw || 0) + (pw - (ud.pw || 0)) * 0.2;
   const flick = 0.9 + 0.1 * Math.sin(t * 50 + c.i * 3);
   for (let i = 0; i < ud.flames.length; i += 2) {
-    ud.flames[i].scale.set(1, 1, ud.pw * 1.5 * flick);
+    ud.flames[i].scale.set(1, 1, ud.pw * 2.2 * flick);
     ud.flames[i + 1].scale.setScalar(0.55 + ud.pw * 0.5 * flick);
   }
   if (c.boosting) ud.flameMat.color.setRGB(2.6, 1.5, 0.7); else ud.flameMat.color.setRGB(0.6, 1.8, 2.6);
@@ -272,6 +291,9 @@ function render(dt) {
     }
   });
   trails.build(camera);
+  streaks.update(dt, camera, env.preset, env.flash);
+  sparks.update(dt);
+  bolts.update(env.flash);
 
   if (game.mode === 'race') {
     const c = r.player;

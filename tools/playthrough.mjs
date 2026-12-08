@@ -9,7 +9,7 @@ const STEP = 6; // ticks per decision = 50 ms of game time
 
 const ok = await withPage(async (page, base, errors) => {
   await page.goto(`${base}?test=1`);
-  await page.waitForFunction(() => window.__sv && (!window.__sv.ready || window.__sv.ready()), null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__sv && (!window.__sv.ready || window.__sv.ready()), null, { timeout: 20000 });
   const held = new Set();
   const hold = async (key, on) => {
     if (on && !held.has(key)) { held.add(key); await page.keyboard.down(key); }
