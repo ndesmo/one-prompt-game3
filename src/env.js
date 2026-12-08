@@ -95,7 +95,16 @@ void main(){
   ccol += vec3(0.75, 0.82, 1.0) * fl * (0.35 + shape);
   float hz = smoothstep(0.0, 0.2, d.y);
   col = mix(col, ccol, dens * hz);
-  col = mix(uFogCol + vec3(0.6, 0.7, 1.0) * uFlash * 0.15, col, smoothstep(-0.03, 0.13, d.y));
+  col = mix(uFogCol + vec3(0.6, 0.7, 1.0) * uFlash * 0.15, col, smoothstep(-0.03, 0.13, d.y) * 0.85 + 0.15 * step(0.0, d.y));
+  // Far country: two ranges of flat-topped buttes in the haze along the horizon.
+  vec2 hd = d.xz / max(length(d.xz), 1e-4);
+  float r1 = 0.012 + 0.05 * smoothstep(0.42, 0.62, vnoise(hd * 2.6 + 11.0)) + 0.022 * vnoise(hd * 9.0 + 3.0) + 0.006 * vnoise(hd * 40.0);
+  float r2 = 0.004 + 0.034 * smoothstep(0.4, 0.58, vnoise(hd * 4.3 + 37.0)) + 0.016 * vnoise(hd * 15.0 + 8.0) + 0.005 * vnoise(hd * 60.0);
+  vec3 hazeFar = mix(uFogCol, uHorizon, 0.35) * 0.86 + vec3(0.6, 0.7, 1.0) * uFlash * 0.1;
+  vec3 hazeNear = mix(uFogCol, uCloudDark, 0.45) * 0.9;
+  col = mix(col, hazeFar, 1.0 - smoothstep(r1 - 0.002, r1 + 0.002, d.y));
+  col = mix(col, hazeNear, 1.0 - smoothstep(r2 - 0.002, r2 + 0.002, d.y));
+  col = mix(uFogCol, col, smoothstep(-0.02, 0.012, d.y));
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
