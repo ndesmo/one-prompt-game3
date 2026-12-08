@@ -9,6 +9,7 @@ import { buildWorld } from './world.js';
 import { createEnv, HEAT_PRESETS } from './env.js';
 import { loadSkiffModel, makeSkiff, Trails } from './skiff.js';
 import { Streaks, Sparks, Bolts } from './fx.js';
+import { GameAudio } from './audio.js';
 import { initInput, readInput, consume, clearPressed, press } from './input.js';
 import { clamp } from './rng.js';
 
@@ -60,7 +61,7 @@ env.pickTarget = (rand) => {
   const t = list[Math.floor(rand() * list.length)];
   return t.hub.clone().setY(t.hub.y + 40);
 };
-env.onStrike = (tgt, dist) => { if (tgt) bolts.strike(tgt); game.thunder = { dist, t: dist / 340 }; };
+env.onStrike = (tgt, dist) => { if (tgt) bolts.strike(tgt); audio.event('thunder', { dist }); };
 let skiffs = [];
 let trails = null;
 let ready = false;
@@ -71,6 +72,12 @@ const game = {
   heat: 0, race: null, cup: PILOTS.map(() => 0), heatResults: [], overT: 0, simTime: 0, msgT: 0, goT: 0, endingPlace: 0,
 };
 initInput();
+const audio = new GameAudio();
+if (!TEST && Q.get('mute') !== '1') {
+  const wake = () => audio.start();
+  addEventListener('keydown', wake); addEventListener('pointerdown', wake);
+}
+addEventListener('keydown', (e) => { if (e.code === 'KeyM') audio.toggleMute(); });
 
 function startHeat(i, opts = {}) {
   game.heat = i;
@@ -153,6 +160,7 @@ function tick() {
   game.simTime += DT;
   const r = game.race;
   const enter = consume('Enter') || (game.mode !== 'race' && consume('Space'));
+  if (enter && game.mode !== 'race') audio.event('menu');
   if (game.mode === 'race' && !r.player.auto && !r.player.finished) readInput(r.player.in);
   r.step();
   for (const ev of r.events) handleEvent(ev);
@@ -170,6 +178,8 @@ function tick() {
     if (enter) showTitle();
   }
   clearPressed();
+  const pl = game.race.player;
+  audio.setScene({ mode: game.mode, heat: game.heat, rain: env.preset.rain, final: pl.lap >= LAPS, racing: game.race.started && !pl.finished });
 }
 
 function handleEvent(ev) {
@@ -181,6 +191,11 @@ function handleEvent(ev) {
     sparks.burst(v1, fr.T, 10 + Math.floor(ev.hard * 26), c.u * 0.5);
   }
   if (game.mode !== 'race') return;
+  const mine = ev.craft && ev.craft.isPlayer;
+  if (ev.type === 'count' || ev.type === 'go') audio.event(ev.type);
+  else if (mine && ['pad', 'gate', 'lap', 'finish'].includes(ev.type)) audio.event(ev.type);
+  else if (mine && ev.type === 'wall') audio.event('wall', { hard: ev.hard });
+  else if (ev.type === 'bump') audio.event('bump');
   if (ev.type === 'count') { E.count.textContent = ev.n; }
   else if (ev.type === 'go') { E.count.textContent = 'GO'; game.goT = 0.9; }
   else if (ev.type === 'lap' && ev.craft.isPlayer) message(ev.lap === LAPS ? 'FINAL LAP' : `LAP ${ev.lap}`, 2.2);
@@ -305,6 +320,10 @@ function render(dt) {
     E.fill.style.width = (c.energy * 100).toFixed(1) + '%';
     E.boost.classList.toggle('ready', c.energy > 0.3);
     if (r.started && game.goT > 0) { game.goT -= dt; if (game.goT <= 0) E.count.textContent = ''; }
+  }
+  {
+    const c = r.player, racing = game.mode === 'race';
+    audio.update({ speed: Math.abs(c.u), throttle: c.boosting ? 1 : c.in.throttle, boosting: c.boosting, active: racing || game.mode === 'title' ? (racing ? 1 : 0.35) : 0.2, scrape: racing && c.scrape && c.u > 10 });
   }
   composer.render();
   fpsAcc += dt; fpsN++;

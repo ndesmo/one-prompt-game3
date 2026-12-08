@@ -215,28 +215,29 @@ export class Race {
     c.dist += sDot * dt;
     c.d += lat * dt;
 
-    // Rails.
+    // Rails: a glancing touch slides along and costs a little; a square hit costs a lot.
     const lim = TUNE.wallLimit;
+    c.scrape = false;
     if (Math.abs(c.d) > lim) {
       const side = Math.sign(c.d);
       c.d = side * lim;
-      const into = lat * side; // speed into the wall
+      const into = lat * side; // speed into the rail
       if (into > 0) {
-        const hard = clamp(into / 30, 0, 1);
-        const newLat = -lat * 0.25;
-        const newAlong = along * (1 - 0.06 - 0.3 * hard);
-        // Straighten the nose and rebuild u, v from the new velocity.
-        c.psi *= 0.55;
+        const hard = clamp((into - 5) / 28, 0, 1);
+        const newLat = into > 7 ? -lat * 0.16 : 0;
+        const newAlong = along * (1 - 0.2 * hard);
+        // The nose swings parallel to the rail.
+        if (c.psi * side > 0) c.psi -= c.psi * Math.min(1, 8 * dt);
         const cp2 = Math.cos(c.psi), sp2 = Math.sin(c.psi);
         c.u = newAlong * cp2 + newLat * sp2;
         c.v = -newAlong * sp2 + newLat * cp2;
-        if (into > 2.5 && c.wallT <= 0) {
+        if (into > 4 && c.wallT <= 0) {
           this.emit('wall', { craft: c, side, hard });
-          c.wallT = 0.25;
+          c.wallT = 0.3;
         }
       }
-      // Scraping along the rail costs speed.
-      c.u -= c.u * 0.5 * dt;
+      c.u -= c.u * 0.3 * dt; // scraping drag
+      c.scrape = true;
     }
 
     // Pads and gates.
