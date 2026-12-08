@@ -360,7 +360,7 @@ function chaseCam(c, dt, out) {
   const back = 6.9 + sp * 1.3 + (c.boosting ? 1.0 : 0);
   track.frame(c.s - back, fr2);
   track.frame(c.s, fr);
-  out.pos.copy(fr2.pos).addScaledVector(fr2.R, cs.d * 0.93 - Math.sin(cs.psi) * 2.5).addScaledVector(fr2.U, 2.9);
+  out.pos.copy(fr2.pos).addScaledVector(fr2.R, clamp(cs.d * 0.93 - Math.sin(cs.psi) * 2.5, -9.6, 9.6)).addScaledVector(fr2.U, 2.9);
   out.tgt.copy(fr.pos).addScaledVector(fr.R, c.d + Math.sin(c.psi) * 6).addScaledVector(fr.T, 9).addScaledVector(fr.U, 1.9);
   out.up.copy(fr.U).lerp(v2.set(0, 1, 0), 0.5).normalize();
   out.fov = 58 + sp * sp * 12 + (c.boosting ? 9 : 0);
@@ -442,6 +442,8 @@ function render(dt) {
   r.craft.forEach((c, i) => placeSkiff(skiffs[i], c, t));
   world.update(t, dt);
   updateCamera(dt);
+  // A rival about to pass through the lens is hidden for that moment instead of filling the screen.
+  for (let i = 1; i < skiffs.length; i++) skiffs[i].visible = game.mode !== 'race' || skiffs[i].position.distanceToSquared(camera.position) > 12;
   const pp = skiffs[0].position;
   env.update(t, game.paused ? 0 : dt, camera, pp);
   // Is the player in the canyon's shadow? Fades the sun on skiffs and trackside objects.
@@ -466,7 +468,7 @@ function render(dt) {
     const c = r.player;
     E.pos.textContent = c.place; E.suf.textContent = SUF[c.place - 1];
     E.lap.textContent = clamp(c.lap, 1, LAPS);
-    E.time.textContent = fmt(r.time);
+    E.time.textContent = fmt(r.player.finished ? r.player.finishTime : r.time);
     E.best.textContent = c.bestLap ? 'BEST ' + fmt(c.bestLap) : best.lap ? 'RECORD ' + fmt(best.lap) : '';
     E.speed.textContent = Math.round(Math.abs(c.u) * 3.6);
     E.fill.style.width = (c.energy * 100).toFixed(1) + '%';

@@ -58,15 +58,15 @@ void main(){ gl_FragColor = vec4(uCol * uAlpha * vA, 1.0);
     this.off.addScaledVector(this.fall, dt);
     u.uOff.value.copy(this.off).sub(camera.position);
     u.uCam.value.copy(camera.position);
-    u.uRel.value.copy(this.fall).sub(this.vel);
-    u.uLen.value = rain > 0 ? 0.022 : 0.012;
+    u.uRel.value.copy(this.fall).addScaledVector(this.vel, rain > 0 ? -0.4 : -1);
+    u.uLen.value = rain > 0 ? 0.026 : 0.012;
     const speed = this.vel.length();
     if (rain > 0) {
-      u.uAlpha.value = 0.34 * rain + flash * 1.2;
+      u.uAlpha.value = 0.26 * rain * (1 - preset.night * 0.5) + flash * 0.8;
       u.uCol.value.setRGB(0.75, 0.82, 0.95).multiplyScalar(1 - preset.night * 0.45);
-      this.mesh.geometry.setDrawRange(0, Math.min(10000, Math.floor(8000 * rain)));
+      this.mesh.geometry.setDrawRange(0, Math.min(10000, Math.floor(5200 * rain)));
     } else {
-      u.uAlpha.value = 0.1 * Math.min(1, Math.max(0, (speed - 30) / 60));
+      u.uAlpha.value = 0.05 * Math.min(1, Math.max(0, (speed - 30) / 60));
       u.uCol.value.setRGB(1.0, 0.8, 0.6);
       this.mesh.geometry.setDrawRange(0, 1400);
     }

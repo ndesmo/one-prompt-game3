@@ -89,15 +89,15 @@ export function makeSkiff(pilot, env) {
 export class Trails {
   constructor(scene, count) {
     this.count = count * 2;
-    const verts = this.count * TRAIL_N * 2;
+    const verts = this.count * TRAIL_N * 3;
     this.pos = new Float32Array(verts * 3);
     this.col = new Float32Array(verts * 4);
     this.hist = new Float32Array(this.count * TRAIL_N * 3);
     this.init = new Uint8Array(this.count);
     const idx = [];
     for (let t = 0; t < this.count; t++) for (let i = 0; i < TRAIL_N - 1; i++) {
-      const a = (t * TRAIL_N + i) * 2;
-      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      const a = (t * TRAIL_N + i) * 3;
+      idx.push(a, a + 1, a + 3, a + 1, a + 4, a + 3, a + 1, a + 2, a + 4, a + 2, a + 5, a + 4);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
@@ -117,7 +117,7 @@ export class Trails {
     // A new point is laid down every 0.8 m travelled, so trail length does not depend on frame rate.
     const moved = Math.hypot(nozzle.x - h[o + 3], nozzle.y - h[o + 4], nozzle.z - h[o + 5]);
     if (moved > 12) { for (let i = 0; i < TRAIL_N; i++) { h[o + i * 3] = nozzle.x; h[o + i * 3 + 1] = nozzle.y; h[o + i * 3 + 2] = nozzle.z; } }
-    else if (moved > 0.8) h.copyWithin(o + 3, o, o + (TRAIL_N - 1) * 3);
+    else if (moved > 0.45) h.copyWithin(o + 3, o, o + (TRAIL_N - 1) * 3);
     h[o] = nozzle.x; h[o + 1] = nozzle.y; h[o + 2] = nozzle.z;
     this.power = this.power || []; this.power[t] = power; this.boost = this.boost || []; this.boost[t] = boost;
   }
@@ -130,13 +130,15 @@ export class Trails {
         this.tmp.set(h[b] - h[p], h[b + 1] - h[p + 1], h[b + 2] - h[p + 2]);
         this.tmp2.set(h[a] - cp.x, h[a + 1] - cp.y, h[a + 2] - cp.z);
         this.side.crossVectors(this.tmp, this.tmp2).normalize();
-        const f = i / (TRAIL_N - 1), w = 0.085 * (1 - f * 0.5) * (0.6 + power * 0.5);
-        const v = (t * TRAIL_N + i) * 2;
+        // Three vertices across: dark edges, bright core, so the ribbon has soft sides.
+        const f = i / (TRAIL_N - 1), w = (0.15 - f * 0.07) * (0.7 + power * 0.3);
+        const v = (t * TRAIL_N + i) * 3;
         pos[v * 3] = h[a] + this.side.x * w; pos[v * 3 + 1] = h[a + 1] + this.side.y * w; pos[v * 3 + 2] = h[a + 2] + this.side.z * w;
-        pos[v * 3 + 3] = h[a] - this.side.x * w; pos[v * 3 + 4] = h[a + 1] - this.side.y * w; pos[v * 3 + 5] = h[a + 2] - this.side.z * w;
-        const fade = Math.pow(1 - f, 1.6) * power * 0.55;
-        const r = boost ? 2.6 : 0.5, gg = boost ? 1.5 : 1.5, bb = boost ? 0.7 : 2.4;
-        for (const q of [v, v + 1]) { col[q * 4] = r * fade; col[q * 4 + 1] = gg * fade; col[q * 4 + 2] = bb * fade; col[q * 4 + 3] = 1; }
+        pos[v * 3 + 3] = h[a]; pos[v * 3 + 4] = h[a + 1]; pos[v * 3 + 5] = h[a + 2];
+        pos[v * 3 + 6] = h[a] - this.side.x * w; pos[v * 3 + 7] = h[a + 1] - this.side.y * w; pos[v * 3 + 8] = h[a + 2] - this.side.z * w;
+        const fade = Math.pow(1 - f, 2.2) * Math.min(1, i / 1.5 + 0.35) * power * (boost ? 0.5 : 0.34);
+        const r = boost ? 2.2 : 0.35, gg = boost ? 0.85 : 1.1, bb = boost ? 0.25 : 2.2;
+        for (let q = v; q < v + 3; q++) { const e = q === v + 1 ? fade : 0; col[q * 4] = r * e; col[q * 4 + 1] = gg * e; col[q * 4 + 2] = bb * e; col[q * 4 + 3] = 1; }
       }
     }
     this.mesh.geometry.attributes.position.needsUpdate = true;

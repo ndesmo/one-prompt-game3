@@ -479,7 +479,7 @@ function buildChevrons(scene, track, env, world) {
     items.forEach((c, i) => {
       track.frame(c.s, _f);
       const side = right ? -1 : 1; // boards stand on the outside of the bend
-      _p.copy(_f.pos).addScaledVector(_f.R, side * (HALF_WIDTH + 0.9)).addScaledVector(_f.U, 2.3);
+      _p.copy(_f.pos).addScaledVector(_f.R, side * (HALF_WIDTH + 2.4)).addScaledVector(_f.U, 2.6);
       // Face back along the track toward oncoming skiffs, angled in a little.
       const zdir = _f.T.clone().negate().addScaledVector(_f.R, -side * 0.45).normalize();
       const xdir = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), zdir).normalize();

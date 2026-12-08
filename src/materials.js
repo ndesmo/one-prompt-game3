@@ -81,6 +81,10 @@ float patchN = texture2D(tGround, vWPos.xz / 260.0).r;
 vec3 topCol = mix(vec3(0.62, 0.36, 0.22), vec3(0.78, 0.55, 0.36), smoothstep(0.25, 0.7, patchN)) * (0.78 + 0.4 * gD);
 float topW = smoothstep(0.6, 0.86, wn.y);
 diffuseColor.rgb = mix(sideCol, topCol, topW);
+// Undersides (the arch ceiling): no height bands, just dark broken rock.
+float botW = smoothstep(0.35, 0.8, -wn.y);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.21, 0.13) * (0.55 + 0.9 * gD), botW);
+topW = max(topW, botW);
 rockH = mix(sideD, gD, topW);
 wnG = wn;
 rockBump = -mix((gA * sx * sx + gB * sz * sz) / wsum * 7.0, gG * 3.0, topW);
@@ -167,8 +171,8 @@ export function makeTrackMaterial(env) {
   float e = min(vTUv.x, 1.0 - vTUv.x);
   float pulse = pow(0.5 + 0.5 * cos(6.2832 * vTUv.y), 2.0);
   float fres = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 5.0);
-  float pool = exp(-e * 13.0) * (0.3 + 0.7 * pulse) * 0.2;
-  float refl = exp(-e * 9.0) * fres * (0.5 + 0.5 * pulse) * 0.7 * (1.0 - roughnessFactor);
+  float pool = exp(-e * 15.0) * (0.12 + 0.88 * pulse * pulse) * 0.2;
+  float refl = exp(-e * 11.0) * fres * (0.06 + 0.94 * pulse * pulse * pulse) * 0.6 * (1.0 - roughnessFactor);
   totalEmissiveRadiance += uLamp * (pool + refl * uWet);
 }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>

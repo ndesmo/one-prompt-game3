@@ -29,9 +29,9 @@ export const PILOTS = [
 
 // How hard each heat is: multiplies rival speed and cornering.
 export const HEATS = [
-  { name: 'DUSK', sub: 'Heat 1 of 3', ai: 0.9, line: 'Dry air and long shadows. Learn the line.' },
-  { name: 'SQUALL', sub: 'Heat 2 of 3', ai: 0.945, line: 'The front is overhead. The pack is faster in the wet.' },
-  { name: 'TEMPEST', sub: 'Final heat', ai: 0.985, line: 'Night, lightning, and the cup on the line.' },
+  { name: 'DUSK', sub: 'Heat 1 of 3', ai: 0.98, line: 'Dry air and long shadows. Learn the line.' },
+  { name: 'SQUALL', sub: 'Heat 2 of 3', ai: 1.04, line: 'The front is overhead. The pack is faster in the wet.' },
+  { name: 'TEMPEST', sub: 'Final heat', ai: 1.12, line: 'Night, lightning, and the cup on the line.' },
 ];
 export const POINTS = [10, 7, 5, 3, 2, 1];
 
@@ -117,7 +117,7 @@ export class Race {
     let band = 1;
     if (!c.isPlayer) {
       const gap = c.dist - this.player.dist;
-      band = 1 - clamp(gap / 400, -0.05, 0.06);
+      band = 1 - clamp(gap / 500, -0.03, 0.04);
     }
     const vTop = TUNE.vmax * pace * band * this.pace;
     // Look ahead for the tightest curvature and the direction of the next bend.
