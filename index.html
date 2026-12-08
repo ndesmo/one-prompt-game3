@@ -1,5 +1,28 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nothing here yet</title>
-<p>Nothing here yet. The game will replace this page.</p>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>STORMVANE</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hidden">
+  <div id="hud-pos"><span id="pos-n">1</span><span id="pos-suffix">st</span><span id="pos-of">/ 6</span></div>
+  <div id="hud-lap">LAP <b id="lap-n">1</b><span>/3</span></div>
+  <div id="hud-time"><div id="time-now">0:00.00</div><div id="time-best"></div></div>
+  <div id="hud-speed"><b id="speed-n">0</b><span>km/h</span></div>
+  <div id="hud-boost"><div id="boost-label">CHARGE</div><div id="boost-bar"><i id="boost-fill"></i></div></div>
+  <div id="hud-msg"></div>
+  <div id="hud-count"></div>
+</div>
+<div id="screen" class="hidden"></div>
+<div id="touch" class="hidden">
+  <div id="t-air" class="tz">AIRBRAKE</div>
+  <div id="t-boost" class="tz">BOOST</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
