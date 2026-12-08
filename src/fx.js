@@ -118,7 +118,7 @@ export class Bolts {
   constructor(scene) {
     this.N = 3; this.SEG = 22;
     this.geo = new THREE.BufferGeometry();
-    this.arr = new Float32Array(this.N * this.SEG * 2 * 3 * 2);
+    this.arr = new Float32Array(this.N * this.SEG * 4 * 3 * 2);
     this.geo.setAttribute('position', new THREE.BufferAttribute(this.arr, 3));
     this.mat = new THREE.LineBasicMaterial({ color: new THREE.Color(6, 7, 10), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     this.mesh = new THREE.LineSegments(this.geo, this.mat);
@@ -144,7 +144,9 @@ export class Bolts {
         const ny = top.y + (target.y - top.y) * t;
         const nz = top.z + (target.z - top.z) * t + (r() - 0.5) * j + dz * t * t;
         seg(px, py, pz, nx, ny, nz);
-        seg(px + 0.8, py, pz + 0.6, nx + 0.8, ny, nz + 0.6); // doubled for thickness
+        seg(px + 0.8, py, pz + 0.6, nx + 0.8, ny, nz + 0.6); // extra strands for thickness
+        if (!branch) { seg(px - 0.8, py, pz - 0.6, nx - 0.8, ny, nz - 0.6); seg(px + 0.4, py + 0.8, pz - 0.8, nx + 0.4, ny + 0.8, nz - 0.8); }
+        else { seg(px, py, pz, px, py, pz); seg(px, py, pz, px, py, pz); }
         px = nx; py = ny; pz = nz;
       }
     }
