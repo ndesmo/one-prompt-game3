@@ -540,7 +540,7 @@ boot();
 
 // --- test hooks ---------------------------------------------------------------
 window.__sv = {
-  game, track, TUNE, env, scene, camera, renderer, touch,
+  game, track, TUNE, env, scene, camera, renderer, touch, audio,
   ready: () => ready,
   step(n = 1) { for (let i = 0; i < n; i++) tick(); },
   draw(dt = 1 / 60) { render(dt); },

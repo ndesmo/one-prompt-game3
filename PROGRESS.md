@@ -32,6 +32,7 @@ All of these start their own local server, close the browser and exit.
 - `node tools/playthrough.mjs` — title → three heats → ending with real key events (~26 s).
 - `node tools/touchcheck.mjs` — phone-size (844×390) run with real touch events; tilt with a simulated sensor (~25 s).
 - `node tools/nancheck.mjs "<query>" [frames]` — looks for black frames (overflow into the bloom).
+- `node tools/audiocheck.mjs` — measures the signal level of the sound output during a race.
 - `node tools/realtime.mjs` — runs in real time and reports frame rate and console errors.
 - `node tools/public.mjs` — the same on the deployed page.
 

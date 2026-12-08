@@ -42,8 +42,7 @@ npm run build    # static site in dist/
 - **Seen in frames only:** how each section looks in each weather; the title, results and ending
   screens; the phone layout at 844×390.
 - **Not checked on real hardware:** a real phone (tilt steering has only run against a simulated
-  sensor), a real gamepad, Safari or Firefox. Sound was never listened to — only checked to run
-  without errors.
+  sensor), a real gamepad, Safari or Firefox. Sound was never listened to: a script confirms it runs, is not silent and does not clip (`node tools/audiocheck.mjs`), nothing more.
 
 ## What is weak
 
