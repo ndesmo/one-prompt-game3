@@ -139,4 +139,24 @@ field, a rock-arch tunnel, a bridge across a side chasm, and a fast descent back
 
 ## 3. Decisions made along the way
 
-(Added to as the work goes on.)
+- **Simulation in track coordinates.** Every craft is a point (distance along, offset across,
+  heading) on the centre line. It makes rivals, ranking, wrong-way detection and the rails
+  simple and exact, at the cost of no jumps and no leaving the road. For an arcade racer on a
+  walled circuit that was the right trade.
+- **Forgiving rails.** The first version stopped you dead on contact. Now a hard hit costs at
+  most a fifth of your speed and scraping costs a little each second, with sparks and sound.
+- **Rivals use the same physics** and a mild rubber band (they ease off up to 4% when far
+  ahead, push 3% when behind). After the first outside review said they were no contest,
+  their pace was raised: the first heat is winnable while learning, the last needs a clean run.
+- **One circuit, three weathers** rather than three circuits: the same corners at dusk, in rain
+  and at night gave more for the time than new geometry would have.
+- **The skiff is built by a Blender script** (`tools/blender/build_skiff.py`). The 3D generator
+  in the Blender add-on was not switched on, so nothing was generated; rock, ground and hull
+  textures came from the local image model (prompts and seeds in `ASSETS.md`).
+- **All sound is synthesised** in the browser (engine, wind, rain, thunder, effects, music), so
+  there are no audio files to load or license.
+- **Phone controls**: the skiff accelerates by itself. Tilt to steer with airbrake under the
+  left thumb and boost under the right, or slide the left thumb to steer. Menus scale up on
+  short screens. Lower render scale on touch devices.
+- **Black-screen bug**: found by the outside reviewer; traced to one overflowing highlight
+  spread by the bloom. Fixed with a clamp before the bloom and a check tool.
