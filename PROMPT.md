@@ -52,9 +52,11 @@ you can reach.
      prints a random number from 1 to 5 and take that rank. Do not choose in your head; left
      to yourself you pick the same favourites every time. Record the command and its result.
 
-  Settings and genres the owner has ruled out for this game: {{EXCLUSIONS}}.
-- **The owner's idea for this game.** {{IDEA}}
-- **Questions before you start.** {{QUESTIONS}}
+  Settings and genres the owner has ruled out for this game: anything by the sea or on water; downhill runs on a sled or cart; flying mail delivery.
+- **The owner's idea for this game.** None was given. The choice is yours, by the
+  procedure above.
+- **Questions before you start.** Ask none. Decide for yourself and record your reasons
+  in `DESIGN.md`; the owner will tell you what they think once there is something to play.
 - It must load from a static site with no account, server or payment, and run at a steady
   frame rate on an ordinary laptop. Keyboard and mouse first; touch if the design allows.
 - If you support touch, design it for thumbs on a phone and check it at a phone-sized screen
@@ -69,7 +71,7 @@ any repository settings or call any admin API. If something like that does block
 issue saying exactly what is needed and carry on with other work.
 
 - **Deploys.** Every push to `main` runs `.github/workflows/deploy.yml` and publishes to
-  https://{{OWNER}}.github.io/{{REPO}}/. If `package.json` has a `build` script the site is
+  https://ndesmo.github.io/one-prompt-game3/. If `package.json` has a `build` script the site is
   `dist/`; otherwise it is the repository root. The site lives under a sub-path, so use
   relative asset URLs (with Vite, `base: './'`). You may edit the workflow, for example to run
   your playthrough before deploying. If a push has not started a deploy within a minute
