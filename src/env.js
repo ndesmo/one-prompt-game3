@@ -36,8 +36,8 @@ export const PRESETS = {
     zenith: C(0.16, 0.24, 0.46), horizon: C(1.0, 0.62, 0.48),
     cloudDark: C(0.2, 0.15, 0.24), cloudLit: C(1.1, 0.66, 0.55), cover: 0.42, wind: 0.01,
     fog: C(0.7, 0.47, 0.42), fogDensity: 0.0011,
-    hemiSky: C(0.5, 0.56, 0.85), hemiGround: C(0.5, 0.3, 0.22), hemiInt: 0.8,
-    exposure: 1.0, wet: 0.7, rain: 0, night: 0, lightning: 0, shadows: true, spin: 0.7, envInt: 0.9,
+    hemiSky: C(0.55, 0.6, 0.9), hemiGround: C(0.55, 0.34, 0.26), hemiInt: 1.0,
+    exposure: 1.08, wet: 0.45, rain: 0, night: 0, lightning: 0, shadows: true, spin: 0.7, envInt: 0.9,
   },
 };
 export const HEAT_PRESETS = ['dusk', 'squall', 'tempest'];

@@ -29,9 +29,9 @@ export const PILOTS = [
 
 // How hard each heat is: multiplies rival speed and cornering.
 export const HEATS = [
-  { name: 'DUSK', sub: 'Heat 1 of 3', ai: 0.9 },
-  { name: 'SQUALL', sub: 'Heat 2 of 3', ai: 0.945 },
-  { name: 'TEMPEST', sub: 'Final heat', ai: 0.985 },
+  { name: 'DUSK', sub: 'Heat 1 of 3', ai: 0.9, line: 'Dry air and long shadows. Learn the line.' },
+  { name: 'SQUALL', sub: 'Heat 2 of 3', ai: 0.945, line: 'The front is overhead. The pack is faster in the wet.' },
+  { name: 'TEMPEST', sub: 'Final heat', ai: 0.985, line: 'Night, lightning, and the cup on the line.' },
 ];
 export const POINTS = [10, 7, 5, 3, 2, 1];
 
@@ -48,7 +48,7 @@ export function makeCourse(track) {
 }
 
 export class Race {
-  constructor(track, heatIndex = 0, seed = 1234) {
+  constructor(track, heatIndex = 0, seed = 1234, opts = {}) {
     this.track = track;
     this.heatIndex = heatIndex;
     this.heat = HEATS[heatIndex];
@@ -56,7 +56,9 @@ export class Race {
     this.course = makeCourse(track);
     this.time = 0; // race clock, starts at the green light
     this.clock = 0; // sim clock including countdown
-    this.countdown = 3.6;
+    this.intro = opts.intro || 0; // seconds of fly-over before the lights
+    this.countdown = 3.6 + this.intro;
+    this.pace = 1; // scales every craft's target speed (used for the ending's slow lap)
     this.started = false;
     this.events = []; // drained by the renderer/audio each frame
     this.finishOrder = [];
@@ -117,7 +119,7 @@ export class Race {
       const gap = c.dist - this.player.dist;
       band = 1 - clamp(gap / 400, -0.05, 0.06);
     }
-    const vTop = TUNE.vmax * pace * band;
+    const vTop = TUNE.vmax * pace * band * this.pace;
     // Look ahead for the tightest curvature and the direction of the next bend.
     let kMax = 0, kSum = 0;
     const look = 30 + c.u * 1.1;
@@ -319,6 +321,7 @@ export class Race {
 
   // Final classification, filling in craft that have not crossed the line yet.
   classification() {
+    if (!this.order) this.rank();
     return this.order.map((c, n) => ({ craft: c, place: n + 1, time: c.finished ? c.finishTime : null }));
   }
 }
