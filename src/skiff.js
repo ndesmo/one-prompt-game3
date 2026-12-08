@@ -114,10 +114,18 @@ export class Trails {
   update(t, nozzle, power, boost, shift) {
     const h = this.hist, o = t * TRAIL_N * 3;
     if (!this.init[t]) { for (let i = 0; i < TRAIL_N; i++) { h[o + i * 3] = nozzle.x; h[o + i * 3 + 1] = nozzle.y; h[o + i * 3 + 2] = nozzle.z; } this.init[t] = 1; }
-    // A new point is laid down every 0.8 m travelled, so trail length does not depend on frame rate.
-    const moved = Math.hypot(nozzle.x - h[o + 3], nozzle.y - h[o + 4], nozzle.z - h[o + 5]);
+    // Points sit a fixed distance apart behind the nozzle, however far the skiff moved this
+    // frame, so the trail is the same length at any frame rate.
+    const SP = 0.26;
+    let moved = Math.hypot(nozzle.x - h[o + 3], nozzle.y - h[o + 4], nozzle.z - h[o + 5]);
     if (moved > 12) { for (let i = 0; i < TRAIL_N; i++) { h[o + i * 3] = nozzle.x; h[o + i * 3 + 1] = nozzle.y; h[o + i * 3 + 2] = nozzle.z; } }
-    else if (moved > 0.45) h.copyWithin(o + 3, o, o + (TRAIL_N - 1) * 3);
+    else for (let n = 0; n < TRAIL_N && moved > SP; n++) {
+      const k = SP / moved;
+      const nx = h[o + 3] + (nozzle.x - h[o + 3]) * k, ny = h[o + 4] + (nozzle.y - h[o + 4]) * k, nz = h[o + 5] + (nozzle.z - h[o + 5]) * k;
+      h.copyWithin(o + 6, o + 3, o + (TRAIL_N - 1) * 3);
+      h[o + 3] = nx; h[o + 4] = ny; h[o + 5] = nz;
+      moved -= SP;
+    }
     h[o] = nozzle.x; h[o + 1] = nozzle.y; h[o + 2] = nozzle.z;
     this.power = this.power || []; this.power[t] = power; this.boost = this.boost || []; this.boost[t] = boost;
   }
