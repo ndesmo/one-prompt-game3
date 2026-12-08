@@ -156,6 +156,8 @@ function setPaused(p) {
 const dot = (i) => `<td class="dot"><i style="background:#${new THREE.Color(PILOTS[i].color).getHexString()}"></i></td>`;
 function finishHeat() {
   const cls = game.race.classification();
+  // Rivals still on the road get a projected time from the distance they have left.
+  cls.forEach((e) => { if (!e.time && game.race.started) e.time = game.race.time + Math.max(0, LAPS * track.length - e.craft.dist) / Math.max(e.craft.u, 55); });
   cls.forEach((e) => { game.cup[e.craft.i] += POINTS[e.place - 1]; });
   game.heatResults.push(cls.map((e) => ({ i: e.craft.i, place: e.place, time: e.time })));
   game.mode = 'results';

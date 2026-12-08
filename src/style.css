@@ -57,7 +57,8 @@ html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; 
 #screen .keys { margin-top: 3vh; font-size: 2.2vh; letter-spacing: .1em; opacity: .85; line-height: 1.9; }
 #screen .keys b { display: inline-block; border: 1px solid rgba(255,255,255,.55); border-radius: .7vh; padding: 0 1vh; margin: 0 .3vh; font-weight: 400; background: rgba(10,14,20,.45); }
 #screen .go, #screen .btn { margin-top: 3.2vh; font-size: 3vh; letter-spacing: .3em; cursor: pointer; pointer-events: auto; }
-#screen .go { animation: pulse 1.4s infinite; color: #ffd9a0; }
+#screen .go { animation: pulse 1.4s infinite; color: #ffd9a0; display: inline-block; padding: 1vh 3vh; background: rgba(8,10,16,.55); border-radius: 1vh; }
+#screen.side .go { background: none; padding: 1vh 0; }
 #screen .btn { display: inline-block; margin: 1.2vh 1vh 0; padding: 1.6vh 3vh; border: 1px solid rgba(255,255,255,.5); border-radius: 1vh; background: rgba(10,14,20,.5); font-size: 2.4vh; letter-spacing: .2em; }
 #screen .btn.main { border-color: var(--amber); color: #ffd9a0; }
 #screen .panel { background: linear-gradient(180deg, rgba(10,13,20,.78), rgba(10,13,20,.6)); border-top: 3px solid var(--amber); padding: 2.4vh 4vh 2vh; min-width: min(86vw, 78vh); box-sizing: border-box; }
@@ -67,7 +68,7 @@ html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; 
 #screen td.dot i { display: inline-block; width: 1.5vh; height: 1.5vh; transform: skewX(-18deg); }
 #screen tr.me td { color: var(--amber); font-weight: 700; }
 #screen tr + tr td { border-top: 1px solid rgba(255,255,255,.1); }
-@keyframes pulse { 50% { opacity: .35; } }
+@keyframes pulse { 50% { opacity: .6; } }
 
 #touch { position: fixed; inset: 0; pointer-events: none; }
 #touch.live { pointer-events: auto; }
