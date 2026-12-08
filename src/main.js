@@ -205,7 +205,7 @@ const el = (id) => document.getElementById(id);
 const E = { pos: el('pos-n'), suf: el('pos-suffix'), lap: el('lap-n'), time: el('time-now'), best: el('time-best'), speed: el('speed-n'), fill: el('boost-fill'), boost: el('hud-boost'), msg: el('hud-msg'), count: el('hud-count'), cardSub: el('card-sub'), cardName: el('card-name'), cardLine: el('card-line'), pause: el('hud-pause'), map: el('map') };
 E.boost.dataset.hint = TOUCH ? '  —  RIGHT THUMB' : '  —  SPACE';
 function showScreen(html, plain = false) {
-  if (html == null) { screen.classList.add('hidden'); screen.innerHTML = ''; } else { screen.classList.remove('hidden'); screen.classList.toggle('plain', plain); screen.innerHTML = html; }
+  if (html == null) { screen.classList.add('hidden'); screen.innerHTML = ''; } else { screen.classList.remove('hidden'); screen.classList.toggle('plain', plain); screen.classList.toggle('side', /class="panel"/.test(html)); screen.innerHTML = html; }
 }
 function fmt(t) {
   const m = Math.floor(t / 60), s = t - m * 60;
@@ -438,6 +438,9 @@ function updateCamera(dt) {
     camera.position.set(-230, 2100, 380); camera.up.set(0, 0, -1); camera.lookAt(-230, 0, 380); cs.fov = 50; scene.fog.density = 0;
   }
   camera.fov = cs.fov;
+  // Results and ending: the table sits on the right, so the picture is shifted to keep the skiff clear of it.
+  if ((game.mode === 'results' || game.mode === 'ending') && !forced) camera.setViewOffset(innerWidth, innerHeight, innerWidth * 0.21, 0, innerWidth, innerHeight);
+  else if (camera.view) camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
 const lerpN = (a, b, t) => a + (b - a) * t;
