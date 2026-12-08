@@ -47,7 +47,7 @@ export function makeRockMaterial(env) {
   const rock = loadTex('./tex/rock.jpg');
   const ground = loadTex('./tex/ground.jpg');
 
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94, metalness: 0, envMapIntensity: 0.3 });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { tStrata: { value: strata }, tRock: { value: rock }, tGround: { value: ground }, uWet: env.u.uWet, uDawn: env.u.uDawn, uNight: env.u.uNight });
     sh.vertexShader = sh.vertexShader
@@ -87,12 +87,12 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.21, 0.13) * (0.55 + 0.9 * 
 topW = max(topW, botW);
 rockH = mix(sideD, gD, topW);
 wnG = wn;
-rockBump = -mix((gA * sx * sx + gB * sz * sz) / wsum * 7.0, gG * 3.0, topW);
+rockBump = -mix((gA * sx * sx + gB * sz * sz) / wsum * 7.0, gG * 3.0, topW) * (1.0 - 0.45 * uWet);
 // Occlusion deep in the canyon and darkening when wet.
 diffuseColor.rgb *= mix(0.42, 1.0, vSunA.z);
 diffuseColor.rgb *= mix(1.0, 0.55, uWet);
 `)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.42 + 0.3 * rockH, uWet);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62 + 0.3 * rockH, uWet);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
   // Detail normals from the textures themselves (stable, unlike screen-space derivatives).
@@ -102,7 +102,7 @@ diffuseColor.rgb *= mix(1.0, 0.55, uWet);
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += diffuseColor.rgb * uLamp * vLamp * 0.75;`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-float sunMask = mix(vSunA.x, vSunA.y, uDawn); ${SUN_MASK}`);
+float sunMask = mix(vSunA.x, vSunA.y, uDawn); ${SUN_MASK} reflectedLight.directSpecular *= 0.25; reflectedLight.indirectSpecular *= 0.5;`);
   };
   return m;
 }
