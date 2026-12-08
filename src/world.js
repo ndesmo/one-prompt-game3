@@ -137,6 +137,21 @@ void main(){ float r = length(vUv); float a = atan(vUv.y, vUv.x);
   // --- rock arch and bridge ---
   scene.add(buildArch(track, rockMat));
   scene.add(buildBridge(track, field, env));
+  // Work lights strung under the arch, so the tunnel is a lit room rather than a black hole at night.
+  {
+    const [a0, a1] = track.sections.arch, bars = [], wires = [];
+    for (let s = a0 * track.length + 10; s < a1 * track.length - 6; s += 15) {
+      track.frame(s, _f);
+      const basis = new THREE.Matrix4().makeBasis(_f.R, new THREE.Vector3(0, 1, 0), new THREE.Vector3().crossVectors(_f.R, new THREE.Vector3(0, 1, 0)));
+      for (const sd of [-1, 1]) {
+        const bar = new THREE.BoxGeometry(5.5, 0.14, 0.22); bar.translate(sd * 5.2, 9.5, 0); bar.applyMatrix4(basis); bar.translate(_f.pos.x, _f.pos.y, _f.pos.z); bars.push(bar);
+        for (const o of [-2.4, 2.4]) { const w = new THREE.BoxGeometry(0.04, 14, 0.04); w.translate(sd * 5.2 + o, 16.6, 0); w.applyMatrix4(basis); w.translate(_f.pos.x, _f.pos.y, _f.pos.z); wires.push(w); }
+      }
+    }
+    world.archLightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    scene.add(new THREE.Mesh(mergeGeometries(bars), world.archLightMat));
+    scene.add(new THREE.Mesh(mergeGeometries(wires), new THREE.MeshBasicMaterial({ color: 0x0c0c0e })));
+  }
   // --- corner boards ---
   buildChevrons(scene, track, env, world);
   // --- boulders on the canyon floor ---
@@ -157,6 +172,7 @@ void main(){ float r = length(vUv); float a = atan(vUv.y, vUv.x);
     world.lampMat.opacity = 0.5 + p.night * 0.5;
     world.beaconMat.opacity = (Math.sin(t * 2.4) > 0.55 ? 1 : 0.04) * (0.5 + p.night * 0.5);
     world.chevMat.color.setScalar(0.7 + p.night * 1.5);
+    world.archLightMat.color.setRGB(1.5 + p.night * 1.6, 0.95 + p.night * 1.0, 0.45 + p.night * 0.5);
     world.gantryMat.color.setRGB(1.3 + p.night, 0.85 + p.night * 0.6, 0.4 + p.night * 0.3);
   };
   return world;
@@ -333,7 +349,16 @@ function buildTurbines(scene, track, field, env, world) {
   const towerGeo = new THREE.CylinderGeometry(1.5, 3.3, 1, 20, 1, true); towerGeo.translate(0, 0.5, 0);
   const nac = new THREE.CapsuleGeometry(2.3, 7.5, 6, 14); nac.rotateX(Math.PI / 2); nac.translate(0, 0, -3.4);
   const white = sunMasked(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.05, vertexColors: true, fog: false }), env.u.uSunFar);
-  const towerMat = sunMasked(new THREE.MeshStandardMaterial({ color: 0xd8d5cd, roughness: 0.6, metalness: 0.05, fog: false }), env.u.uSunFar);
+  // Tower skin: section seams, a door and red aviation bands low down give the masts some scale.
+  const towerTex = canvasTex(256, 1024, (g) => {
+    g.fillStyle = '#d8d5cd'; g.fillRect(0, 0, 256, 1024);
+    const grad = g.createLinearGradient(0, 0, 0, 1024); grad.addColorStop(0, 'rgba(255,255,255,0.12)'); grad.addColorStop(1, 'rgba(60,50,45,0.28)'); g.fillStyle = grad; g.fillRect(0, 0, 256, 1024);
+    for (let i = 1; i < 9; i++) { g.fillStyle = 'rgba(40,40,44,0.5)'; g.fillRect(0, i * 114, 256, 3); g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(0, i * 114 + 3, 256, 2); }
+    g.fillStyle = '#b6392a'; g.fillRect(0, 830, 256, 46); g.fillRect(0, 920, 256, 46);
+    g.fillStyle = '#3a3c42'; g.fillRect(118, 984, 20, 40);
+    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(70,60,55,${Math.random() * 0 + 0.08})`; g.fillRect((i * 37) % 256, 300 + ((i * 113) % 700), 3, 40 + ((i * 29) % 120)); }
+  }, { repeat: false });
+  const towerMat = sunMasked(new THREE.MeshStandardMaterial({ map: towerTex, roughness: 0.6, metalness: 0.05, fog: false }), env.u.uSunFar);
 
   const rand = mulberry32(99);
   const spots = [];
@@ -425,7 +450,7 @@ function buildArch(track, rockMat) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aSun', new THREE.Float32BufferAttribute(sun, 3));
-  g.setAttribute('aLamp', new THREE.Float32BufferAttribute(sun.filter((_, i) => i % 3 === 0).map((v) => (v ? 0 : 0.45)), 1));
+  g.setAttribute('aLamp', new THREE.Float32BufferAttribute(sun.filter((_, i) => i % 3 === 0).map((v) => (v ? 0 : 1.1)), 1));
   g.setIndex(idx);
   g.computeVertexNormals();
   const m = new THREE.Mesh(g, rockMat);

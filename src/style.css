@@ -17,7 +17,7 @@ html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; 
 #pos-n { font-size: 11vh; line-height: 1; }
 #pos-suffix { font-size: 4vh; margin-left: .3vh; }
 #pos-of { font-size: 3vh; opacity: .6; margin-left: 1.2vh; }
-#map { position: absolute; left: max(2.4vw, env(safe-area-inset-left)); top: 17vh; width: 19vh; height: 19vh; opacity: .9; }
+#map { position: absolute; left: max(2.4vw, env(safe-area-inset-left)); top: 17vh; width: 19vh; height: 19vh; opacity: .95; background: rgba(8,10,16,.38); border-radius: 2vh; }
 #hud-lap { position: absolute; right: max(3vw, env(safe-area-inset-right)); top: 3vh; font-size: 3.4vh; letter-spacing: .12em; text-align: right; }
 #hud-lap b { font-size: 6vh; }
 #hud-lap span { opacity: .6; }
@@ -40,7 +40,7 @@ html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; 
 #hud-pause { position: absolute; left: 50%; top: 2vh; transform: translateX(-50%); width: 9vh; height: 7vh; line-height: 7vh; text-align: center; font-size: 3.4vh; font-weight: 700; letter-spacing: .1em;
   background: rgba(10,14,20,.45); border: 1px solid rgba(255,255,255,.3); border-radius: 1.2vh; pointer-events: auto; }
 
-#card { position: fixed; left: 0; right: 0; bottom: 16vh; text-align: center; pointer-events: none; text-shadow: 0 2px 14px rgba(0,0,0,.8); animation: cardin .7s both; }
+#card { position: fixed; left: 0; right: 0; top: 7vh; text-align: center; pointer-events: none; text-shadow: 0 2px 14px rgba(0,0,0,.8); animation: cardin .7s both; }
 #card-sub { font-size: 2.8vh; letter-spacing: .5em; opacity: .85; }
 #card-name { font-size: 15vh; font-style: italic; font-weight: 700; letter-spacing: .08em; line-height: 1.05; }
 #card-line { font-size: 2.6vh; letter-spacing: .14em; opacity: .85; }
@@ -76,7 +76,7 @@ html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; 
 .tz.on span { opacity: 1; border-color: var(--amber); color: #ffd9a0; background: rgba(255,181,46,.18); }
 #t-left { left: 0; bottom: 0; width: 50vw; height: 100vh; }
 #t-right { right: 0; bottom: 0; width: 50vw; height: 50vh; }
-#t-right-top { right: 0; top: 0; width: 50vw; height: 50vh; align-items: center; justify-content: flex-end; padding: 0 4vw 0 0; }
+#t-right-top { right: 0; top: 0; width: 50vw; height: 50vh; align-items: flex-end; justify-content: center; padding: 0 0 3vh 0; }
 #touch.tilt #t-right { height: 100vh; }
 #touch.tilt #t-right-top { display: none; }
 #t-knob { position: absolute; width: 14vh; height: 14vh; margin: -7vh 0 0 -7vh; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.08); display: none; }
@@ -89,7 +89,7 @@ html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; 
   #hud-boost { left: 50%; transform: translateX(-50%); bottom: 3vh; width: 26vw; }
   #map { top: 15vh; width: 15vh; height: 15vh; }
   .tz { padding-bottom: 34vh; font-size: max(2.6vh, 12px); }
-  #t-right-top { padding-bottom: 0; }
+  #t-right-top { padding-bottom: 2vh; }
   #screen .panel { min-width: 60vw; padding: 1.2vh 3vh 1vh; }
   #screen td { padding: .35vh 1vh; }
   #screen table { font-size: 2.5vh; }

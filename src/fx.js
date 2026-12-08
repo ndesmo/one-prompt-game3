@@ -44,7 +44,7 @@ void main(){ gl_FragColor = vec4(uCol * uAlpha * vA, 1.0);
     this.fall = new THREE.Vector3();
     this.has = false;
   }
-  update(dt, camera, preset, flash) {
+  update(dt, camera, preset, flash, open = 1) {
     const u = this.u;
     if (!this.has) { this.prev.copy(camera.position); this.has = true; }
     if (dt > 0) {
@@ -62,7 +62,7 @@ void main(){ gl_FragColor = vec4(uCol * uAlpha * vA, 1.0);
     u.uLen.value = rain > 0 ? 0.026 : 0.004;
     const speed = this.vel.length();
     if (rain > 0) {
-      u.uAlpha.value = 0.26 * rain * (1 - preset.night * 0.5) + flash * 0.8;
+      u.uAlpha.value = (0.26 * rain * (1 - preset.night * 0.5) + flash * 0.8) * open;
       u.uCol.value.setRGB(0.75, 0.82, 0.95).multiplyScalar(1 - preset.night * 0.45);
       this.mesh.geometry.setDrawRange(0, Math.min(10000, Math.floor(5200 * rain)));
     } else {

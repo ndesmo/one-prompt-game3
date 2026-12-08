@@ -21,7 +21,7 @@ export const PRESETS = {
     cloudDark: C(0.07, 0.085, 0.11), cloudLit: C(0.5, 0.54, 0.58), cover: 0.93, wind: 0.03,
     fog: C(0.33, 0.37, 0.41), fogDensity: 0.0021,
     hemiSky: C(0.55, 0.62, 0.72), hemiGround: C(0.3, 0.24, 0.2), hemiInt: 1.0,
-    exposure: 1.0, wet: 1, rain: 1, night: 0.35, lightning: 0.35, shadows: false, spin: 1.9, envInt: 1.0,
+    exposure: 1.0, wet: 1, rain: 1, night: 0.35, lightning: 0.55, shadows: false, spin: 1.9, envInt: 1.0,
   },
   tempest: {
     sunDir: V(-0.4, 0.7, 0.3), sunCol: C(0.45, 0.6, 1.0), sunInt: 0.5, sunGlow: 0.0,
@@ -179,7 +179,7 @@ export function createEnv(scene, renderer) {
         if (tgt) { u.uFlashDir.value.subVectors(tgt, camera.position); dist = u.uFlashDir.value.length(); u.uFlashDir.value.normalize(); }
         else { const a = rand() * Math.PI * 2; u.uFlashDir.value.set(Math.cos(a), 0.3, Math.sin(a)).normalize(); }
         if (env.onStrike) env.onStrike(tgt, dist);
-        nextStrike = 3.5 + rand() * 7;
+        nextStrike = 2.5 + rand() * 4.5;
       }
     }
     let f = 0;

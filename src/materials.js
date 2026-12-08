@@ -49,7 +49,7 @@ export function makeRockMaterial(env) {
 
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.94, metalness: 0, envMapIntensity: 0.3 });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tStrata: { value: strata }, tRock: { value: rock }, tGround: { value: ground }, uWet: env.u.uWet, uDawn: env.u.uDawn, uNight: env.u.uNight });
+    Object.assign(sh.uniforms, { tStrata: { value: strata }, tRock: { value: rock }, tGround: { value: ground }, uWet: env.u.uWet, uDawn: env.u.uDawn, uNight: env.u.uNight, uLamp: env.u.uLamp });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 aSun; attribute float aLamp;\nvarying vec3 vWPos; varying vec3 vWN; varying vec3 vSunA; varying float vLamp;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal); vSunA = aSun; vLamp = aLamp;');
@@ -163,8 +163,12 @@ export function makeTrackMaterial(env) {
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSunA = aSun; vTUv = uv;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uWet, uNight, uDawn; uniform vec3 uLamp; varying vec3 vSunA; varying vec2 vTUv;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(0.6, 1.0, vSunA.z) * mix(1.0, 0.6, uWet);')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.78 + 0.2 * roughnessFactor, roughnessFactor * 0.3 + 0.03, uWet);')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(0.6, 1.0, vSunA.z) * mix(1.5, 0.62, uWet);')
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+// Wet: standing water in the low patches (mirror), damp road between them.
+float pud = smoothstep(0.5, 0.68, texture2D(roughnessMap, vRoughnessMapUv * 0.11 + 0.3).g * 0.6 + texture2D(roughnessMap, vRoughnessMapUv * 0.37).g * 0.4);
+roughnessFactor = mix(0.78 + 0.2 * roughnessFactor, mix(roughnessFactor * 0.45 + 0.16, 0.025, pud), uWet);
+diffuseColor.rgb *= 1.0 - 0.45 * pud * uWet;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 {
   // Light from the rail lamps: soft pools when dry, long grazing reflections when wet.

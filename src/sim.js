@@ -29,9 +29,9 @@ export const PILOTS = [
 
 // How hard each heat is: multiplies rival speed and cornering.
 export const HEATS = [
-  { name: 'DUSK', sub: 'Heat 1 of 3', ai: 0.98, line: 'Dry air and long shadows. Learn the line.' },
-  { name: 'SQUALL', sub: 'Heat 2 of 3', ai: 1.04, line: 'The front is overhead. The pack is faster in the wet.' },
-  { name: 'TEMPEST', sub: 'Final heat', ai: 1.12, line: 'Night, lightning, and the cup on the line.' },
+  { name: 'DUSK', sub: 'Heat 1 of 3', ai: 1.0, edge: 0, line: 'Dry air and long shadows. Learn the line.' },
+  { name: 'SQUALL', sub: 'Heat 2 of 3', ai: 1.06, edge: 0.03, line: 'The front is overhead. The pack is faster in the wet.' },
+  { name: 'TEMPEST', sub: 'Final heat', ai: 1.12, edge: 0.06, line: 'Night, lightning, and the cup on the line.' },
 ];
 export const POINTS = [10, 7, 5, 3, 2, 1];
 
@@ -128,7 +128,7 @@ export class Race {
       kMax = Math.max(kMax, Math.abs(k));
       kSum += k;
     }
-    const aLat = 74 * pace * pace;
+    const aLat = 80 * pace * pace;
     const vCorner = Math.sqrt(aLat / Math.max(kMax, 1e-4));
     const vTarget = Math.min(vTop, vCorner);
     // Racing line: drift to the inside of the coming bend, otherwise hold the lane.
@@ -155,7 +155,7 @@ export class Race {
     if (!this.started) { inp.throttle = 0; inp.brake = 0; }
     // Spend charge on straights.
     inp.boost = 0;
-    if (c.energy > 0.5 && kMax < 0.0035 && this.started) c.ai.boostHold = 0.9;
+    if (c.energy > 0.34 && kMax < 0.0045 && this.started) c.ai.boostHold = 0.8;
     if (c.ai.boostHold > 0) { c.ai.boostHold -= DT; if (kMax < 0.006) inp.boost = 1; }
   }
 
@@ -173,7 +173,8 @@ export class Race {
       c.energy = Math.max(0, c.energy - TUNE.energyUse * dt);
       c.boosting = true;
     }
-    const vmax = c.boosting ? TUNE.boostVmax : TUNE.vmax;
+    // Rivals get a small top-speed edge in the later heats (heat.edge); otherwise the same machine.
+    const vmax = (c.boosting ? TUNE.boostVmax : TUNE.vmax) * (c.isPlayer ? 1 : 1 + (this.heat.edge || 0) * (c.skill || 1));
     const thrust = c.boosting ? TUNE.boostThrust : TUNE.thrust;
     const push = c.boosting ? 1 : throttle;
 

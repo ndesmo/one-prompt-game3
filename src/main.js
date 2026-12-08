@@ -472,7 +472,10 @@ function render(dt) {
     }
   });
   trails.build(camera);
-  streaks.update(game.paused ? 0 : dt, camera, env.preset, env.flash);
+  // No rain under the arch: fade it by how far inside the camera is.
+  const sfC = track.wrap(game.race.player.s - 7) / track.length, [ar0, ar1] = track.sections.arch;
+  const open = game.mode === 'title' ? 1 : 1 - clamp((sfC - ar0) / 0.006, 0, 1) * clamp((ar1 - sfC) / 0.006, 0, 1);
+  streaks.update(game.paused ? 0 : dt, camera, env.preset, env.flash, open);
   sparks.update(game.paused ? 0 : dt);
   bolts.update(env.flash);
 
