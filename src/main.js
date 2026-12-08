@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { buildTrack, makeFrame, HALF_WIDTH } from './track.js';
 import { Race, DT, LAPS, HEATS, POINTS, PILOTS, TUNE, makeCourse } from './sim.js';
 import { buildWorld } from './world.js';
@@ -37,6 +38,13 @@ const camera = new THREE.PerspectiveCamera(64, 1, 0.5, 6000);
 const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: LOW ? 0 : 4 });
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
+// A single overflowing highlight (infinity in a half-float buffer) turns into a black rectangle
+// once the bloom blurs it, so the picture is limited to a sane range first.
+composer.addPass(new ShaderPass({
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; bvec3 ok = lessThan(abs(c), vec3(1.0e4)); c = vec3(ok.r ? c.r : 24.0, ok.g ? c.g : 24.0, ok.b ? c.b : 24.0); gl_FragColor = vec4(clamp(c, 0.0, 24.0), 1.0); }',
+}));
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.55, 0.92);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -532,6 +540,7 @@ window.__sv = {
   game, track, TUNE, env, scene, camera, renderer, touch,
   ready: () => ready,
   step(n = 1) { for (let i = 0; i < n; i++) tick(); },
+  draw(dt = 1 / 60) { render(dt); },
   fps: () => fps,
   state() {
     const r = game.race, c = r.player;

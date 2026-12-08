@@ -1,7 +1,7 @@
 // Builds everything you can see that is not a skiff: terrain, track, lamps, pads, gates,
 // turbines, the rock arch and the bridge.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HALF_WIDTH, makeFrame } from './track.js';
 import { buildTerrain } from './terrain.js';
 import { PRESETS, NOISE } from './env.js';
@@ -46,7 +46,20 @@ export function buildWorld(scene, track, course, env) {
   const ribbon = new THREE.Mesh(sunAttr(buildRibbon(track)), trackMat);
   ribbon.receiveShadow = true;
   scene.add(ribbon);
-  const railMat = sunMasked(new THREE.MeshStandardMaterial({ color: 0x6d7178, roughness: 0.45, metalness: 0.7 }), env.u.uSunVis);
+  // Rail skin: pale panels with joints, scuffs from years of contact, an amber band low on the track side.
+  const railRand = mulberry32(99);
+  const railTex = canvasTex(256, 512, (g) => {
+    g.fillStyle = '#8d9096'; g.fillRect(0, 0, 256, 512);
+    g.fillStyle = '#b9bbbf'; g.fillRect(0, 0, 92, 512); // track-side faces
+    g.fillStyle = '#d9892b'; g.fillRect(8, 0, 14, 512);
+    g.fillStyle = '#23252a'; g.fillRect(0, 0, 8, 512);
+    for (let i = 0; i < 4; i++) { g.fillStyle = '#17181b'; g.fillRect(0, i * 128, 256, 3); g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(0, i * 128 + 3, 256, 2); }
+    for (let i = 0; i < 8; i++) { g.fillStyle = '#3a3c41'; g.beginPath(); g.arc(110 + (i % 2) * 30, 20 + Math.floor(i / 2) * 128, 4, 0, 7); g.fill(); }
+    for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${railRand() < 0.6 ? '20,20,24' : '200,90,40'},${0.1 + railRand() * 0.35})`; g.lineWidth = 1 + railRand() * 3; const x = 24 + railRand() * 66, y = railRand() * 512; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (railRand() - 0.5) * 6, y + 20 + railRand() * 110); g.stroke(); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(30,30,34,${railRand() * 0.25})`; g.fillRect(railRand() * 256, railRand() * 512, 1 + railRand() * 4, 1 + railRand() * 4); }
+  });
+  railTex.repeat.set(1 / 2.7, 0.25);
+  const railMat = sunMasked(new THREE.MeshStandardMaterial({ map: railTex, roughness: 0.5, metalness: 0.45 }), env.u.uSunVis);
   const rails = new THREE.Mesh(buildRails(track), railMat);
   rails.castShadow = true; rails.receiveShadow = true;
   scene.add(rails);
@@ -135,7 +148,7 @@ void main(){ float r = length(vUv); float a = atan(vUv.y, vUv.x);
     world.padTex.offset.y = -(t * 1.6) % 1;
     for (const g of world.gates) {
       g.cool = Math.max(0, g.cool - dt * 0.6);
-      g.mat.uniforms.uPower.value = (1 - g.cool * 0.85) * (0.75 + p.night * 0.5) + (g.cool > 0.9 ? 3 : 0);
+      g.mat.uniforms.uPower.value = (1 - g.cool * 0.85) * (0.75 + p.night * 0.5) + (g.cool > 0.9 ? 0.7 : 0);
     }
     world.updateTurbines(t, p.spin);
     const lampI = 0.55 + p.night * 1.6;
@@ -426,7 +439,7 @@ function buildBridge(track, field, env) {
   const mat = sunMasked(new THREE.MeshStandardMaterial({ color: 0x3b3e45, roughness: 0.55, metalness: 0.6 }), env.u.uSunVis);
   const conc = sunMasked(new THREE.MeshStandardMaterial({ color: 0x77706a, roughness: 0.9 }), env.u.uSunVis);
   const L = track.length;
-  const parts = [], piers = [];
+  const parts = [], piers = [], bars = [];
   for (let s = f0 * L; s <= f1 * L; s += 6) {
     track.frame(s, _f);
     const basis = new THREE.Matrix4().makeBasis(_f.R, new THREE.Vector3(0, 1, 0), new THREE.Vector3().crossVectors(_f.R, new THREE.Vector3(0, 1, 0)));
@@ -439,6 +452,13 @@ function buildBridge(track, field, env) {
       dg.applyMatrix4(basis); dg.translate(_f.pos.x, _f.pos.y, _f.pos.z); parts.push(dg);
       const top = new THREE.BoxGeometry(0.4, 0.4, 6.2); top.translate(sd * (HALF_WIDTH + 1.4), 5.2, 3);
       top.applyMatrix4(basis); top.translate(_f.pos.x, _f.pos.y, _f.pos.z); parts.push(top);
+    }
+    if (n % 2 === 0) {
+      // Portal frame overhead with a light bar under it.
+      const beam = new THREE.BoxGeometry(HALF_WIDTH * 2 + 3.2, 0.5, 0.5); beam.translate(0, 5.45, 0);
+      beam.applyMatrix4(basis); beam.translate(_f.pos.x, _f.pos.y, _f.pos.z); parts.push(beam);
+      const bar = new THREE.BoxGeometry(HALF_WIDTH * 1.5, 0.1, 0.16); bar.translate(0, 5.14, 0);
+      bar.applyMatrix4(basis); bar.translate(_f.pos.x, _f.pos.y, _f.pos.z); bars.push(bar);
     }
     const gird = new THREE.BoxGeometry(HALF_WIDTH * 2 + 3.4, 2.6, 6.2); gird.translate(0, -2.2, 3);
     gird.applyMatrix4(basis); gird.translate(_f.pos.x, _f.pos.y, _f.pos.z); parts.push(gird);
@@ -454,6 +474,7 @@ function buildBridge(track, field, env) {
   const steel = new THREE.Mesh(mergeGeometries(parts), mat); steel.castShadow = true; steel.receiveShadow = true;
   grp.add(steel);
   if (piers.length) grp.add(new THREE.Mesh(mergeGeometries(piers), conc));
+  grp.add(new THREE.Mesh(mergeGeometries(bars), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.5, 0.7) })));
   return grp;
 }
 
@@ -493,15 +514,23 @@ function buildChevrons(scene, track, env, world) {
 
 function buildBoulders(scene, track, field, env) {
   const rand = mulberry32(313);
-  const base = new THREE.IcosahedronGeometry(1, 2);
+  let base = new THREE.IcosahedronGeometry(1, 3);
+  base.deleteAttribute('uv'); base.deleteAttribute('normal');
+  base = mergeVertices(base);
   const pos = base.attributes.position;
+  const bcol = [];
   for (let i = 0; i < pos.count; i++) {
     _p.fromBufferAttribute(pos, i);
     const n = 1 + fbm(_p.x * 1.7 + 3, _p.y * 1.7 + _p.z * 1.3, 3, 71) * 0.45;
-    pos.setXYZ(i, _p.x * n, _p.y * n * 0.75, _p.z * n);
+    const fine = fbm(_p.x * 6 + 1, _p.y * 9 + _p.z * 6, 3, 17);
+    const band = 0.72 + 0.3 * fbm(_p.y * 7, 0.5, 2, 5) + fine * 0.25;
+    bcol.push(band, band * 0.93, band * 0.88);
+    const nn = n + fine * 0.06;
+    pos.setXYZ(i, _p.x * nn, _p.y * nn * 0.75, _p.z * nn);
   }
+  base.setAttribute('color', new THREE.Float32BufferAttribute(bcol, 3));
   base.computeVertexNormals();
-  const mat = sunMasked(new THREE.MeshStandardMaterial({ color: 0x9a5234, roughness: 0.95 }), env.u.uSunVis);
+  const mat = sunMasked(new THREE.MeshStandardMaterial({ color: 0xa2553a, roughness: 0.95, vertexColors: true }), env.u.uSunVis);
   const items = [];
   for (let n = 0; n < 3000 && items.length < 420; n++) {
     const s = rand() * track.length, side = rand() < 0.5 ? -1 : 1, off = HALF_WIDTH + 2.5 + rand() * 16;

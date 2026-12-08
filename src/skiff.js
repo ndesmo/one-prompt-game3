@@ -41,7 +41,7 @@ export function makeSkiff(pilot, env) {
     else if (name === 'Stripe') m = std({ color: 0xe9e4d6, map: hullTex, roughness: 0.4, metalness: 0.15 });
     else if (name === 'Dark') m = std({ color: 0x17181c, roughness: 0.5, metalness: 0.7 });
     else if (name === 'Metal') m = std({ color: 0x9a9ca4, roughness: 0.25, metalness: 1.0 });
-    else if (name === 'Glass') m = std({ color: 0x06090f, roughness: 0.05, metalness: 0.95 });
+    else if (name === 'Glass') m = std({ color: 0x06090f, roughness: 0.16, metalness: 0.95 });
     else if (name === 'Glow') m = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 3.2, 4.2) });
     else if (name === 'Under') m = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 1.7, 2.4) });
     else if (name === 'Decal') m = std({ map: numberTex(pilot.num, pilot.color), roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
