@@ -39,6 +39,8 @@ npm run build    # static site in dist/
   (`node tools/touchcheck.mjs`).
 - **By script:** the deployed page loads with no console errors and holds 60 frames a second in
   a headless browser on the development laptop (`node tools/public.mjs`).
+- **By script:** no black frames over stretches of the night heat (`node tools/nancheck.mjs`).
+- **Two outside reviews:** a fresh reviewer that saw only the running game played it twice during development; its lists of weak points were worked through (see the owner issue).
 - **Seen in frames only:** how each section looks in each weather; the title, results and ending
   screens; the phone layout at 844×390.
 - **Not checked on real hardware:** a real phone (tilt steering has only run against a simulated
@@ -46,9 +48,10 @@ npm run build    # static site in dist/
 
 ## What is weak
 
-- Distant scenery is plain and the sky is only fair.
+- Distant scenery is plain.
+- The camera passes very close to gate rings and to rivals alongside.
 - Rival contact is a simple push; skiffs can overlap for a moment.
-- The first heat is easy by design; a practised player may find all three easy.
+- Difficulty was tuned against scripts, not people: a simple script wins the first heat and loses the last by several seconds. Whether that feels right to a person is untested.
 
 ## Layout
 

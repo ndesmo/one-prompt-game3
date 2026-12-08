@@ -2,7 +2,7 @@
 
 ## Where things stand
 
-**Milestones reached: Playable, The look.** Working on **Complete** (then Polished).
+**Milestones reached: Playable, The look, Complete, Polished (first round).**
 
 - The game is STORMVANE, a hover racer; the concept draw is in `DESIGN.md`.
 - Public page: https://ndesmo.github.io/one-prompt-game3/
@@ -53,11 +53,13 @@ All of these start their own local server, close the browser and exit.
 
 ## What is weak (my opinion, from frames)
 
-- The far scenery (mesa, distant buttes) is plain; the sky is fair but not striking.
-- Tilt steering has only been run with a simulated sensor.
-- Rival skiffs can still overlap each other; contact is a simple push.
+- Distant scenery is plain.
+- Camera passes close to gate rings and rivals alongside.
+- Tilt steering has only been run with a simulated sensor; sound has never been heard.
+- Difficulty tuned against scripts only.
 
-## Next
+## Next (if there is another session)
 
-1. Second fresh-player review on the public build; fix what it finds.
-2. Polished: the ten weakest things, again.
+1. A third fresh-player review on the public build; fix its list.
+2. Skiff detail pass in Blender (`tools/blender/build_skiff.py`); more variety between rival skiffs.
+3. Far scenery: buttes and haze layers on the horizon.
