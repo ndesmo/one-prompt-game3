@@ -8,7 +8,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
 
 export const PRESETS = {
   dusk: {
-    sunDir: V(0.84, 0.2, -0.5), sunCol: C(1.0, 0.55, 0.26), sunInt: 3.4, sunGlow: 1.0,
+    sunDir: V(0.985, 0.13, 0.09), sunCol: C(1.0, 0.55, 0.26), sunInt: 3.6, sunGlow: 1.0,
     zenith: C(0.07, 0.13, 0.3), horizon: C(1.0, 0.5, 0.24),
     cloudDark: C(0.1, 0.07, 0.13), cloudLit: C(1.05, 0.5, 0.3), cover: 0.56, wind: 0.008,
     fog: C(0.62, 0.36, 0.26), fogDensity: 0.00095,

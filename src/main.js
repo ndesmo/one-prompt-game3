@@ -230,7 +230,7 @@ function placeSkiff(mesh, c, t) {
   ud.pw = (ud.pw || 0) + (pw - (ud.pw || 0)) * 0.2;
   const flick = 0.9 + 0.1 * Math.sin(t * 50 + c.i * 3);
   for (let i = 0; i < ud.flames.length; i += 2) {
-    ud.flames[i].scale.set(1, 1, ud.pw * 2.2 * flick);
+    ud.flames[i].scale.set(1, 1, ud.pw * 1.7 * flick);
     ud.flames[i + 1].scale.setScalar(0.55 + ud.pw * 0.5 * flick);
   }
   if (c.boosting) ud.flameMat.color.setRGB(2.6, 1.5, 0.7); else ud.flameMat.color.setRGB(0.6, 1.8, 2.6);

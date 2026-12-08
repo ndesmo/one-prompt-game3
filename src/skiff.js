@@ -66,7 +66,7 @@ export function makeSkiff(pilot, env) {
     for (let i = 0; i < p.count; i++) { const f = Math.pow(1 - p.getZ(i), 1.8); c[i * 3] = f; c[i * 3 + 1] = f; c[i * 3 + 2] = f; }
     flameGeo.setAttribute('color', new THREE.BufferAttribute(c, 3));
   }
-  const flameMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.8, 2.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9, side: THREE.DoubleSide, vertexColors: true });
+  const flameMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.8, 2.6), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.6, side: THREE.DoubleSide, vertexColors: true });
   const flames = [];
   for (const sx of [-1.52, 1.52]) {
     const f = new THREE.Mesh(flameGeo, flameMat); f.position.set(sx, 0.1, 2.64); body.add(f); flames.push(f);

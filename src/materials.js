@@ -57,7 +57,7 @@ export function makeRockMaterial(env) {
       .replace('#include <common>', `#include <common>
 uniform sampler2D tStrata, tRock, tGround; uniform float uWet, uDawn, uNight; uniform vec3 uLamp;
 varying vec3 vWPos; varying vec3 vWN; varying vec3 vSunA; varying float vLamp;
-float rockH;`)
+float rockH; vec3 rockBump; vec3 wnG;`)
       .replace('#include <map_fragment>', `
 vec3 wn = normalize(vWN);
 float sx = abs(wn.x), sz = abs(wn.z);
@@ -67,15 +67,23 @@ float dA = texture2D(tRock, vec2(vWPos.z, vWPos.y) / 38.0).r;
 float dB = texture2D(tRock, vec2(vWPos.x, vWPos.y) / 38.0).r;
 float big = texture2D(tRock, vec2(vWPos.x + vWPos.z, vWPos.y * 1.3) / 140.0).r;
 float sideD = (dA * sx * sx + dB * sz * sz) / wsum;
+const float OFS = 1.0 / 400.0;
+vec2 uA = vec2(vWPos.z, vWPos.y) / 38.0, uB = vec2(vWPos.x, vWPos.y) / 38.0, uG = vWPos.xz / 11.0;
+vec3 gA = vec3(0.0, texture2D(tRock, uA + vec2(0.0, OFS)).r - dA, texture2D(tRock, uA + vec2(OFS, 0.0)).r - dA);
+vec3 gB = vec3(texture2D(tRock, uB + vec2(OFS, 0.0)).r - dB, texture2D(tRock, uB + vec2(0.0, OFS)).r - dB, 0.0);
+float g0 = texture2D(tGround, uG).r;
+vec3 gG = vec3(texture2D(tGround, uG + vec2(OFS, 0.0)).r - g0, 0.0, texture2D(tGround, uG + vec2(0.0, OFS)).r - g0);
 float gD = texture2D(tGround, vWPos.xz / 11.0).r * 0.6 + texture2D(tGround, vWPos.xz / 53.0).r * 0.4;
 float warp = (texture2D(tGround, vWPos.xz / 900.0, 5.0).r - 0.5) * 0.22 + (texture2D(tRock, vWPos.xz / 310.0, 3.0).r - 0.5) * 0.05;
 vec3 strataCol = texture2D(tStrata, vec2(0.5, vWPos.y / 130.0 + warp)).rgb;
-vec3 sideCol = strataCol * (0.68 + 0.5 * sideD) * (0.7 + 0.6 * big);
+vec3 sideCol = strataCol * (0.58 + 0.7 * sideD) * (0.7 + 0.6 * big);
 float patchN = texture2D(tGround, vWPos.xz / 260.0).r;
 vec3 topCol = mix(vec3(0.62, 0.36, 0.22), vec3(0.78, 0.55, 0.36), smoothstep(0.25, 0.7, patchN)) * (0.78 + 0.4 * gD);
 float topW = smoothstep(0.6, 0.86, wn.y);
 diffuseColor.rgb = mix(sideCol, topCol, topW);
 rockH = mix(sideD, gD, topW);
+wnG = wn;
+rockBump = -mix((gA * sx * sx + gB * sz * sz) / wsum * 7.0, gG * 3.0, topW);
 // Occlusion deep in the canyon and darkening when wet.
 diffuseColor.rgb *= mix(0.42, 1.0, vSunA.z);
 diffuseColor.rgb *= mix(1.0, 0.55, uWet);
@@ -83,11 +91,9 @@ diffuseColor.rgb *= mix(1.0, 0.55, uWet);
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.42 + 0.3 * rockH, uWet);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
-  vec2 dH = vec2(dFdx(rockH), dFdy(rockH)) * 0.7 * clamp(40.0 / length(vViewPosition), 0.0, 1.0);
-  vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition);
-  vec3 r1 = cross(sY, normal), r2 = cross(normal, sX);
-  float det = dot(sX, r1);
-  normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2));
+  // Detail normals from the textures themselves (stable, unlike screen-space derivatives).
+  vec3 wb = rockBump - wnG * dot(rockBump, wnG);
+  normal = normalize(normal + mat3(viewMatrix) * wb);
 }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += diffuseColor.rgb * uLamp * vLamp * 0.75;`)
